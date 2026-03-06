@@ -9,7 +9,11 @@ use Illuminate\Http\Request;
 class ApiStudentsController extends Controller {
     
     // Devuelve lista de animes en grupos de 15 para pagina principal
-    public function index() {
+    public function index($degree, $accuracy, $typeOrder, $order, $page) {
+        $degree = ($degree == "all") ? [1, 2, 3] : [$degree];
+        $limit = 30;
+        $offset = ($page - 1) * $limit;
+
         $students = Students::select(
             'students.id as MATRICULA',
             'students.name as NOMBRE',
@@ -17,7 +21,11 @@ class ApiStudentsController extends Controller {
             'students.accuracy as PROMEDIO'
         )
         ->join('degrees', 'students.degree', '=', 'degrees.id')
-        ->where('degrees.id', '=', 2)
+        ->whereIn('degrees.id', $degree)
+        ->where('students.accuracy', '>=', $accuracy)
+        ->orderBy('students.' . $typeOrder, $order)
+        ->offset($offset)
+        ->limit($limit)
         ->get();
 
         if ($students->isEmpty()) {

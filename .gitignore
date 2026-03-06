@@ -1,24 +1,98 @@
-*.log
-.DS_Store
+# =========================
+
+# Laravel Core
+
+# =========================
+
+/vendor
+/storage/*.key
+/storage/logs/*
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/bootstrap/cache/*.php
+
+# Storage public symlink
+
+/public/storage
+
+# =========================
+
+# Environment
+
+# =========================
+
 .env
-.env.backup
-.env.production
-.phpactor.json
-.phpunit.result.cache
-/.fleet
-/.idea
-/.nova
-/.phpunit.cache
-/.vscode
-/.zed
-/auth.json
-/node_modules
+.env.*
+!.env.example
+
+# =========================
+
+# Node / Vue / Vite
+
+# =========================
+
+node_modules/
+npm-debug.log
+yarn-error.log
+pnpm-debug.log
+
 /public/build
 /public/hot
-/public/storage
-/storage/*.key
-/storage/pail
-/vendor
-Homestead.json
-Homestead.yaml
+
+# =========================
+
+# Composer
+
+# =========================
+
+/composer.phar
+
+# =========================
+
+# Testing
+
+# =========================
+
+/coverage
+/phpunit.result.cache
+
+# =========================
+
+# IDE / Editors
+
+# =========================
+
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# =========================
+
+# OS Files
+
+# =========================
+
+.DS_Store
 Thumbs.db
+desktop.ini
+
+# =========================
+
+# Logs
+
+# =========================
+
+*.log
+
+# =========================
+
+# Temp files
+
+# =========================
+
+*.tmp
+*.temp
