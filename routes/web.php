@@ -5,14 +5,10 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('Index', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
-    ]);
-});
+Route::get('/register/students', function () { return Inertia::render('RegisterStudents'); })->name('register.students');
+Route::get('/register/process', function () { return Inertia::render('RegisterProcess'); })->name('register.process');
+Route::get('/', function () { return Inertia::render('Index'); })->name('index');
+
 
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
