@@ -1,13 +1,32 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
-use Illuminate\Foundation\Application;
+use App\Http\Controllers\ProcessController;
+use App\Http\Controllers\StudentsController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/register/students', function () { return Inertia::render('RegisterStudents'); })->name('register.students');
-Route::get('/register/process', function () { return Inertia::render('RegisterProcess'); })->name('register.process');
 Route::get('/', function () { return Inertia::render('Index'); })->name('index');
+
+//------ RUTAS PARA LAS VISTAS
+// Ruta para mostrar el formulario de registro de estudiantes
+Route::get('/Registrar/Estudiante', function () { return Inertia::render('RegisterStudents'); })->name('register.students');
+
+// Ruta para mostrar el formulario de registro de procesos
+Route::get('/Registrar/Proceso/{id}', function ($id) { return Inertia::render('RegisterProcess', ['studentId' => $id]); })->name('register.process');
+
+
+
+//------ RUTAS PARA LOS CONTROLADORES
+// Registrar nuevo estudiante
+Route::post('/Estudiante', [StudentsController::class, 'store'])->name('students.store');
+
+// Obtener informacion de estudiante con su matricula
+Route::get('/Estudiante/{id}', [StudentsController::class, 'show'])->name('students.show');
+
+// Registrar nuevo proceso
+Route::post('/Proceso', [ProcessController::class, 'store'])->name('process.store');
+
 
 
 Route::get('/dashboard', function () {

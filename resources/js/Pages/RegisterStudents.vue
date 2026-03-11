@@ -1,9 +1,8 @@
 <template>
-
     <h1>REGISTRAR ESTUDIANTES</h1>
     <br>
 
-    <form @submit.prevent="form.post('/api/students')">
+    <form @submit.prevent="form.post('/Estudiante')">
         <label for="matricula">MATRICULA: </label>
         <input type="text" id="matricula" v-model="form.matricula">
         <br>
@@ -42,5 +41,4 @@ const form = useForm({
     tel: '',
     email: '',
 })
-
 </script>

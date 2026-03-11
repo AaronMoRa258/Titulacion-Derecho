@@ -1,4 +1,8 @@
 <template>
+    <div v-if="page.props.flash.error">
+        {{ page.props.flash.error }}
+    </div>
+
     <h1>LICENCIATURA</h1>
     <ul>
         <li v-on:click="changeDegree('all')">TODAS</li>
@@ -76,7 +80,7 @@ export default {
             valDegree = degree;
             console.log(valDegree);
         },
-         changeAccuracy(accuracy) {
+        changeAccuracy(accuracy) {
             valAccuracy = accuracy;
             console.log(valAccuracy);
         },
@@ -100,4 +104,10 @@ export default {
         this.loadData();
     },
 }
+</script>
+
+<script setup>
+import { usePage } from '@inertiajs/vue3'
+
+const page = usePage()
 </script>

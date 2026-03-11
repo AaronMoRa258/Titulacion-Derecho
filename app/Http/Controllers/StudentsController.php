@@ -2,23 +2,106 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Anime;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Http\Requests\StoreStudentRequest;
+use App\Models\Degrees;
+use App\Models\Process;
+use App\Models\Students;
 use Inertia\Inertia;
 
-class AnimeController extends Controller {
-    
-    // Cargar lista de animes
-    public function index() {
-        $user = (Auth::check()) ? Auth::user()->user : "";
+class StudentsController extends Controller
+{
 
-        return Inertia::render("Index", [
-            "api" => 0,
-            "query" => "",
-            "type" => "anime",
-            "userName" => $user,
-        ]);
+    // Obtener informacion de los estudiantes con filtros de carrera, promedio, ordenamiento y paginacion
+    public function index($degree, $average, $typeOrder, $order, $page)
+    {
+        $degree = ($degree == 'all') ? [1, 2, 3] : [$degree];
+        $limit = 30;
+        $offset = ($page - 1) * $limit;
+
+        // Obtener los estudiantes con los filtros aplicados
+        $students = Students::select(
+            'students.id as MATRICULA',
+            'students.name as NOMBRE',
+            'degrees.name as LICENCIATURA',
+            'students.average as PROMEDIO'
+        )
+            ->join('degrees', 'students.career', '=', 'degrees.id')
+            ->whereIn('degrees.id', $degree)
+            ->where('students.average', '>=', $average)
+            ->orderBy('students.' . $typeOrder, $order)
+            ->offset($offset)
+            ->limit($limit)
+            ->get();
+
+        // Verificar si se encontraron estudiantes
+        if ($students->isEmpty()) {
+            return response()->json(['error' => 'No se encontraron resultadoss'], 404);
+        }
+
+        return response()->json($students);
     }
 
+    // Obtener informacion de estudiante con su matricula
+    public function show($id)
+    {
+        try {
+            // Obtener el estudiante con su matricula
+            $student = Students::select(
+                'students.id as MATRICULA',
+                'students.name as NOMBRE',
+                'degrees.name as LICENCIATURA',
+                'students.average as PROMEDIO',
+                'students.tel as TEL',
+                'students.email as EMAIL'
+            )
+                ->join('degrees', 'students.career', '=', 'degrees.id')
+                ->where('students.id', $id)
+                ->firstOrFail();
+
+            // Obtener los procesos del estudiante
+            $process = Process::select(
+                'process.id_process as ID',
+                'process.start_date as FECHA_INICIO',
+                'modalities.name as MODALIDAD',
+                'process.num_oficio_dae as NUM_OFICIO_DAE',
+                'process.num_oficio_library as NUM_OFICIO_LIBRARY',
+                'status_formats.name as ESTATUS',
+                'process.end_date as FECHA_FIN',
+            )
+                ->join('modalities', 'process.modality', '=', 'modalities.id')
+                ->join('status_formats', 'process.status', '=', 'status_formats.id')
+                ->where('process.id_student', $id)
+                ->get();
+
+            return Inertia::render('Student', ['student' => $student, 'process' => $process]);
+        } catch (\Exception $e) {
+            return redirect()->route('index')->with('error', 'No se encontró el estudiante con la matrícula proporcionada: ' . $e->getMessage());
+        }
+    }
+
+    // Registrar nuevo estudiante
+    public function store(StoreStudentRequest $request)
+    {
+        try {
+            // Validar los datos de entrada
+            $validatedData = $request->validated();
+
+            // Obtener el id de la carrera a partir del nombre
+            $degree = Degrees::where('name', $validatedData['career'])->value('id');
+
+            // Crear un nuevo estudiante
+            $student = new Students();
+            $student->id = str($validatedData['matricula']);
+            $student->name = strtoupper($validatedData['name']) . ' ' . strtoupper($validatedData['lastName']);
+            $student->career = $degree;
+            $student->average = $validatedData['average'] ?? 0.0;
+            $student->tel = str($validatedData['tel']) ?? "";
+            $student->email = $validatedData['email'];
+            $student->save();
+
+            return redirect()->route('students.show', ['id' => $student->id])->with('success', 'Estudiante registrado exitosamente.');
+        } catch (\Exception $e) {
+            return redirect()->route('index')->with('error', 'Error al registrar el estudiante: ' . $e->getMessage());
+        }
+    }
 }

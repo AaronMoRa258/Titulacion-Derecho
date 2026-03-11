@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Degrees;
 use App\Models\Students;
 use App\Http\Requests\StoreStudentRequest;
+use Inertia\Inertia;
 
 class ApiStudentsController extends Controller
 {
@@ -38,6 +39,27 @@ class ApiStudentsController extends Controller
         return response()->json($students);
     }
 
+    public function show($id)
+    {
+        $student = Students::select(
+            'students.id as MATRICULA',
+            'students.name as NOMBRE',
+            'degrees.name as LICENCIATURA',
+            'students.average as PROMEDIO',
+            'students.tel as TEL',
+            'students.email as EMAIL'
+        )
+            ->join('degrees', 'students.career', '=', 'degrees.id')
+            ->where('students.id', $id)
+            ->first();
+
+        if (!$student) {
+            return response()->json(["message" => "Estudiante no encontrado"], 404);
+        }
+
+        return response()->json($student);
+    }
+
     public function store(StoreStudentRequest $request)
     {
         try {
@@ -54,8 +76,7 @@ class ApiStudentsController extends Controller
             $student->email = $validatedData['email'];
             $student->save();
 
-            return redirect()->route('index')->with('success', 'Estudiante registrado exitosamente');
-            #return response()->json(["message" => "Estudiante registrado exitosamente"], 201);
+            return redirect()->route('student', ['id' => $student->id])->with('success', 'Estudiante registrado exitosamente');
         } catch (\Exception $e) {
             return response()->json(["message" => "Error al registrar el estudiante: " . $e->getMessage()], 400);
         }
