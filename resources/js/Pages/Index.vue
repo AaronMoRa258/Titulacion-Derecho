@@ -33,10 +33,10 @@
         <li v-on:click="changeOrder('desc')">DESCENDENTE</li>
     </ul>
     <br>
-    <button v-on:click="(page = 1) && loadData()">CARGAR</button>
+    <button v-on:click="(pageNumber = 1) && loadData()">CARGAR</button>
     <br>
     <br>
-    <p>Elementos del {{ (page - 1) * 30 + 1 }} a {{ ((page - 1) * 30) + items.length }}</p>
+    <p>Elementos del {{ (pageNumber - 1) * 30 + 1 }} a {{ ((pageNumber - 1) * 30) + items.length }}</p>
     <br>
     <br>
     <table>
@@ -55,13 +55,13 @@
     </table>
     <br>
     <br>
-    <button v-if="page > 1" v-on:click="page-- && loadData()">ANTERIOR</button>
+    <button v-if="pageNumber > 1" v-on:click="pageNumber-- && loadData()">ANTERIOR</button>
     <br>
-    <button v-if="hasMore" v-on:click="page++ && loadData()">SIGUIENTE</button>
+    <button v-if="hasMore" v-on:click="pageNumbers++ && loadData()">SIGUIENTE</button>
 </template>
 
 <script>
-import { filter } from '../../../public/JS/main';
+import { filter } from '@/Api/Students';
 
 let valAccuracy = 0;
 let valDegree = 'all';
@@ -70,34 +70,53 @@ let valTypeOrder = 'name';
 
 export default {
     methods: {
+        /**
+         * Carga los datos de la API con los filtros seleccionados.
+         *
+         */
         async loadData() {
-            const data = await filter(valAccuracy, valDegree, valOrder, this.page, valTypeOrder);
-            console.log(data);
+            const data = await filter(valAccuracy, valDegree, this.pageNumber, valOrder, valTypeOrder);
             this.items = data.items;
             this.hasMore = data.hasMore;
         },
+        /**
+         * Cambia la licenciatura seleccionada.
+         * 
+         * @param degree Licenciatura seleccionada.
+         */
         changeDegree(degree) {
             valDegree = degree;
-            console.log(valDegree);
         },
+        /**
+         * Cambia el promedio seleccionado.
+         * 
+         * @param accuracy Promedio seleccionado.
+         */
         changeAccuracy(accuracy) {
             valAccuracy = accuracy;
-            console.log(valAccuracy);
         },
+        /**
+         * Cambia el orden seleccionado.
+         * 
+         * @param order Orden seleccionado.
+         */
         changeOrder(order) {
             valOrder = order;
-            console.log(valOrder);
         },
+        /**
+         * Cambia el tipo de orden seleccionado.
+         * 
+         * @param type Tipo de orden seleccionado.
+         */
         changeTypeOrder(type) {
             valTypeOrder = type;
-            console.log(valTypeOrder);
         }
     },
     data() {
         return {
             hasMore: true,
             items: [],
-            page: 1,
+            pageNumber: 1,
         };
     },
     mounted() {

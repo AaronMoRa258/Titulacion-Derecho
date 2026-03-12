@@ -11,8 +11,17 @@ use Inertia\Inertia;
 class StudentsController extends Controller
 {
 
-    // Obtener informacion de los estudiantes con filtros de carrera, promedio, ordenamiento y paginacion
-    public function index($degree, $average, $typeOrder, $order, $page)
+    /**
+     * Obtiene los estudiantes con los filtros de carrera, promedio, ordenamiento y paginacion.
+     * 
+     * @param $degree Carrera del estudiante: 'all', 'DERECHO', 'CRIMINOLOGIA', 'CONSULTORIA'
+     * @param $average Promedio mínimo del estudiante
+     * @param $page Número de página
+     * @param $typeOrder Tipo de orden para filtrar; 'name' o 'average'
+     * @param $order Orden de resultados; 'asc' o 'desc'
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function index($degree, $average, $page, $typeOrder, $order)
     {
         $degree = ($degree == 'all') ? [1, 2, 3] : [$degree];
         $limit = 30;
@@ -41,7 +50,12 @@ class StudentsController extends Controller
         return response()->json($students);
     }
 
-    // Obtener informacion de estudiante con su matricula
+    /**
+     * Obtiene la información de un estudiante específico junto con sus procesos asociados utilizando su matrícula.
+     * 
+     * @param $id Matricula del estudiante
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function show($id)
     {
         try {
@@ -79,7 +93,19 @@ class StudentsController extends Controller
         }
     }
 
-    // Registrar nuevo estudiante
+    /**
+     * Registra un nuevo estudiante en la base de datos.
+     *
+     * @param StoreStudentRequest $request Datos de entrada para registrar el estudiante, incluyendo:
+     * - matricula: Matrícula del estudiante
+     * - name: Nombre del estudiante
+     * - lastName: Apellido del estudiante
+     * - career: Carrera del estudiante ('DERECHO', 'CRIMINOLOGIA', 'CONSULTORIA')
+     * - average: Promedio del estudiante (opcional)
+     * - tel: Teléfono del estudiante (opcional)
+     * - email: Correo electrónico del estudiante
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function store(StoreStudentRequest $request)
     {
         try {

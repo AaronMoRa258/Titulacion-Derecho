@@ -9,8 +9,11 @@ use Inertia\Inertia;
 Route::get('/', function () { return Inertia::render('Index'); })->name('index');
 
 //------ RUTAS PARA LAS VISTAS
+// Ruta para mostrar la lista de procesos
+Route::get('/Procesos', function () { return Inertia::render('Processes'); })->name('processes');
+
 // Ruta para mostrar el formulario de registro de estudiantes
-Route::get('/Registrar/Estudiante', function () { return Inertia::render('RegisterStudents'); })->name('register.students');
+Route::get('/Registrar/Estudiante', function () { return Inertia::render('RegisterStudent'); })->name('register.student');
 
 // Ruta para mostrar el formulario de registro de procesos
 Route::get('/Registrar/Proceso/{id}', function ($id) { return Inertia::render('RegisterProcess', ['studentId' => $id]); })->name('register.process');
