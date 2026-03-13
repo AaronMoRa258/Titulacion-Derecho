@@ -107,7 +107,7 @@ class ProcessController extends Controller
 
             return redirect()->route('students.show', ['id' => $process->id_student])->with('success', 'Proceso registrado exitosamente.');
         } catch (\Exception $e) {
-            return redirect()->route('index')->with('error', 'Error al registrar el proceso: ' . $e->getMessage());
+            return redirect()->route('students.show', ['id' => $process->id_student])->with('error', 'Error al registrar el proceso: ' . $e->getMessage());
         }
     }
 }

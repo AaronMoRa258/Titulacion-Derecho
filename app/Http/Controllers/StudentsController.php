@@ -12,6 +12,26 @@ class StudentsController extends Controller
 {
 
     /**
+     * Obtiene la información de un estudiante específico utilizando su matrícula.
+     * 
+     * @param $id Matricula del estudiante
+     * @return \Illuminate\Database\Eloquent\Model
+     */
+    protected function info($id) {
+        return Students::select(
+                'students.id as MATRICULA',
+                'students.name as NOMBRE',
+                'degrees.name as LICENCIATURA',
+                'students.average as PROMEDIO',
+                'students.tel as TEL',
+                'students.email as EMAIL'
+            )
+                ->join('degrees', 'students.career', '=', 'degrees.id')
+                ->where('students.id', $id)
+                ->firstOrFail();
+    }
+
+    /**
      * Obtiene los estudiantes con los filtros de carrera, promedio, ordenamiento y paginacion.
      * 
      * @param $degree Carrera del estudiante: 'all', 'DERECHO', 'CRIMINOLOGIA', 'CONSULTORIA'
@@ -51,6 +71,23 @@ class StudentsController extends Controller
     }
 
     /**
+     * Muestra el formulario para actualizar la información de un estudiante.
+     *
+     * @param $id Matrícula del estudiante
+     * @return \Inertia\Response
+     */
+    public function edit($id)
+    {
+        try {
+            $student = $this->info($id);
+
+            return Inertia::render('Students/Update', ['student' => $student]);
+        } catch (\Exception $e) {
+            return redirect()->route('students.index')->with('error', 'No se encontró el estudiante con la matrícula proporcionada: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * Obtiene la información de un estudiante específico junto con sus procesos asociados utilizando su matrícula.
      * 
      * @param $id Matricula del estudiante
@@ -60,17 +97,7 @@ class StudentsController extends Controller
     {
         try {
             // Obtener el estudiante con su matricula
-            $student = Students::select(
-                'students.id as MATRICULA',
-                'students.name as NOMBRE',
-                'degrees.name as LICENCIATURA',
-                'students.average as PROMEDIO',
-                'students.tel as TEL',
-                'students.email as EMAIL'
-            )
-                ->join('degrees', 'students.career', '=', 'degrees.id')
-                ->where('students.id', $id)
-                ->firstOrFail();
+            $student = $this->info($id);
 
             // Obtener los procesos del estudiante
             $process = Process::select(
@@ -87,9 +114,9 @@ class StudentsController extends Controller
                 ->where('process.id_student', $id)
                 ->get();
 
-            return Inertia::render('Student', ['student' => $student, 'process' => $process]);
+            return Inertia::render('Students/Show', ['student' => $student, 'process' => $process]);
         } catch (\Exception $e) {
-            return redirect()->route('index')->with('error', 'No se encontró el estudiante con la matrícula proporcionada: ' . $e->getMessage());
+            return redirect()->route('students.index')->with('error', 'No se encontró el estudiante con la matrícula proporcionada: ' . $e->getMessage());
         }
     }
 
@@ -99,7 +126,6 @@ class StudentsController extends Controller
      * @param StoreStudentRequest $request Datos de entrada para registrar el estudiante, incluyendo:
      * - matricula: Matrícula del estudiante
      * - name: Nombre del estudiante
-     * - lastName: Apellido del estudiante
      * - career: Carrera del estudiante ('DERECHO', 'CRIMINOLOGIA', 'CONSULTORIA')
      * - average: Promedio del estudiante (opcional)
      * - tel: Teléfono del estudiante (opcional)
@@ -118,7 +144,7 @@ class StudentsController extends Controller
             // Crear un nuevo estudiante
             $student = new Students();
             $student->id = str($validatedData['matricula']);
-            $student->name = strtoupper($validatedData['name']) . ' ' . strtoupper($validatedData['lastName']);
+            $student->name = strtoupper($validatedData['name']);
             $student->career = $degree;
             $student->average = $validatedData['average'] ?? 0.0;
             $student->tel = str($validatedData['tel']) ?? "";
@@ -127,7 +153,46 @@ class StudentsController extends Controller
 
             return redirect()->route('students.show', ['id' => $student->id])->with('success', 'Estudiante registrado exitosamente.');
         } catch (\Exception $e) {
-            return redirect()->route('index')->with('error', 'Error al registrar el estudiante: ' . $e->getMessage());
+            return redirect()->route('students.index')->with('error', 'Error al registrar el estudiante: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Actualiza la información de un estudiante existente en la base de datos.
+     *
+     * @param StoreStudentRequest $request Datos de entrada para actualizar el estudiante, incluyendo:
+     * - matricula: Matrícula del estudiante
+     * - name: Nombre del estudiante
+     * - career: Carrera del estudiante ('DERECHO', 'CRIMINOLOGIA', 'CONSULTORIA')
+     * - average: Promedio del estudiante (opcional)
+     * - tel: Teléfono del estudiante (opcional)
+     * - email: Correo electrónico del estudiante
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function update(StoreStudentRequest $request, $id)
+    {
+        try {
+            // Validar los datos de entrada
+            $validatedData = $request->validated();
+
+            // Obtener el id de la carrera a partir del nombre
+            $degree = Degrees::where('name', $validatedData['career'])->value('id');
+
+            // Buscar el estudiante por su matrícula
+            $student = $this->info($id);
+
+            // Actualizar la información del estudiante
+            $student->id = str($validatedData['matricula']);
+            $student->name = strtoupper($validatedData['name']);
+            $student->career = $degree;
+            $student->average = $validatedData['average'] ?? 0.0;
+            $student->tel = str($validatedData['tel']) ?? "";
+            $student->email = $validatedData['email'];
+            $student->save();
+
+            return redirect()->route('students.show', ['id' => $student->id])->with('success', 'Información del estudiante actualizada exitosamente.');
+        } catch (\Exception $e) {
+            return redirect()->route('students.show', ['id' => $id])->with('error', 'Error al actualizar la información del estudiante: ' . $e->getMessage());
         }
     }
 }

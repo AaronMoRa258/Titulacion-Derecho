@@ -2,6 +2,9 @@
     <div v-if="page.props.flash.success">
         {{ page.props.flash.success }}
     </div>
+    <div v-if="page.props.flash.error">
+        {{ page.props.flash.error }}
+    </div>
 
     <h1>Informacion de Estudiante</h1>
     <br>
@@ -14,7 +17,10 @@
 
     <br>
     <br>
-    <button @click="$inertia.get(route('register.process', { id: student.MATRICULA }))">Registrar Proceso</button>
+    <button @click="$inertia.get(route('students.edit', { id: student.MATRICULA }))">Actualizar Informacion</button>
+    <br>
+    <br>
+    <button @click="$inertia.get(route('processes.create', { id: student.MATRICULA }))">Registrar Proceso</button>
     <br>
     <br>
     <table>

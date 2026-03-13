@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreStudentRequest extends FormRequest
 {
@@ -15,13 +16,15 @@ class StoreStudentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'matricula' => 'required|regex:/^[0-9]{1,9}$/|unique:students,id',
+            'matricula' => [
+                'required',
+                Rule::unique('students', 'id')->ignore($this->route('id'), 'id')
+            ],
             'name' => 'required|string',
-            'lastName' => 'required|string',
             'career' => 'required|exists:degrees,name',
             'average' => 'nullable|numeric|min:0|max:10',
             'tel' => 'nullable|regex:/^[0-9]{10}$/',
-            'email' => 'required|email|unique:students,email',
+            'email' => 'required|email|unique:students,email,' . $this->route('id'),
         ];
     }
 
@@ -33,7 +36,6 @@ class StoreStudentRequest extends FormRequest
             'matricula.unique' => 'La matrícula ya está registrada.',
 
             'name.required' => 'El nombre es obligatorio.',
-            'lastName.required' => 'El apellido es obligatorio.',
 
             'career.required' => 'Debes seleccionar una licenciatura.',
             'career.exists' => 'La licenciatura seleccionada no es válida.',
@@ -55,7 +57,6 @@ class StoreStudentRequest extends FormRequest
         return [
             'matricula' => 'Matrícula',
             'name' => 'Nombre',
-            'lastName' => 'Apellido',
             'career' => 'Licenciatura',
             'average' => 'Promedio',
             'tel' => 'Teléfono',
