@@ -4,9 +4,9 @@
 
     <form @submit.prevent="submit">
         <label for="matricula">MATRICULA: </label>
-        <input type="text" id="matricula" v-model="form.matricula">
-        <div v-if="form.errors.matricula">
-            {{ form.errors.matricula }}
+        <input type="text" id="matricula" v-model="form.id">
+        <div v-if="form.errors.id">
+            {{ form.errors.id }}
         </div>
         <br>
         <label for="name">NOMBRE: </label>
@@ -52,7 +52,7 @@ const props = defineProps({
 })
 
 const form = useForm({
-    matricula: props.student.MATRICULA,
+    id: props.student.MATRICULA,
     name: props.student.NOMBRE,
     career: props.student.LICENCIATURA,
     average: props.student.PROMEDIO,

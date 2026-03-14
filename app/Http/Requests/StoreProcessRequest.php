@@ -15,10 +15,10 @@ class StoreProcessRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'studentId' => 'required|exists:students,id',
-            'modality' => 'required|string',
+            'idStudent' => 'required|exists:students,id',
+            'modality' => 'required|string|exists:modalities,name',
             'folio' => 'required|numeric|digits:9',
-            'aplicationDate' => 'required|date|before:today',
+            'applicationDate' => 'required|date|after_or_equal:1070-01-01|before:today',
             'curp' => 'required|string',
         ];
     }
@@ -26,8 +26,8 @@ class StoreProcessRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'studentId.required' => 'La matrícula del estudiante es obligatoria.',
-            'studentId.exists' => 'No se encontró un estudiante con la matrícula proporcionada.',
+            'idStudent.required' => 'La matrícula del estudiante es obligatoria.',
+            'idStudent.exists' => 'No se encontró un estudiante con la matrícula proporcionada.',
 
             'modality.required' => 'La modalidad es obligatoria.',
 
@@ -35,9 +35,9 @@ class StoreProcessRequest extends FormRequest
             'folio.numeric' => 'El folio debe ser un número.',
             'folio.digits' => 'El folio debe contener exactamente 9 dígitos.',
             
-            'dateAplication.required' => 'La fecha de aplicación es obligatoria.',
-            'dateAplication.date' => 'La fecha de aplicación debe ser una fecha válida.',
-            'dateAplication.before' => 'La fecha de aplicación debe ser una fecha anterior a hoy.',
+            'applicationDate.required' => 'La fecha de aplicación es obligatoria.',
+            'applicationDate.date' => 'La fecha de aplicación debe ser una fecha válida.',
+            'applicationDate.before' => 'La fecha de aplicación debe ser una fecha anterior a hoy.',
 
             'curp.required' => 'La CURP es obligatoria.',
         ];
@@ -46,10 +46,10 @@ class StoreProcessRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'studentId' => 'Matrícula',
+            'idStudent' => 'Matrícula',
             'modality' => 'Modalidad',
             'folio' => 'Folio',
-            'dateAplication' => 'Fecha de Aplicación',
+            'applicationDate' => 'Fecha de Aplicación',
             'curp' => 'CURP',
         ];
     }

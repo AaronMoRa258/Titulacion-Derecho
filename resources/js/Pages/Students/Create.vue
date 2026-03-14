@@ -4,9 +4,9 @@
 
     <form @submit.prevent="submit">
         <label for="matricula">MATRICULA: </label>
-        <input type="text" id="matricula" v-model="form.matricula">
-        <div v-if="form.errors.matricula">
-            {{ form.errors.matricula }}
+        <input type="text" id="matricula" v-model="form.id">
+        <div v-if="form.errors.id">
+            {{ form.errors.id }}
         </div>
         <br>
         <label for="name">NOMBRE: </label>
@@ -48,7 +48,7 @@
 import { useForm } from '@inertiajs/vue3'
 
 const form = useForm({
-    matricula: '',
+    id: '',
     name: '',
     career: '',
     average: '',

@@ -16,7 +16,7 @@ class StoreStudentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'matricula' => [
+            'id' => [
                 'required',
                 Rule::unique('students', 'id')->ignore($this->route('id'), 'id')
             ],
@@ -31,9 +31,9 @@ class StoreStudentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'matricula.required' => 'La matrícula es obligatoria.',
-            'matricula.regex' => 'La matrícula debe contener solo números con longitud de 1 y 9 dígitos.',
-            'matricula.unique' => 'La matrícula ya está registrada.',
+            'id.required' => 'La matrícula es obligatoria.',
+            'id.regex' => 'La matrícula debe contener solo números con longitud de 1 y 9 dígitos.',
+            'id.unique' => 'La matrícula ya está registrada.',
 
             'name.required' => 'El nombre es obligatorio.',
 
@@ -55,7 +55,7 @@ class StoreStudentRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'matricula' => 'Matrícula',
+            'id' => 'Matrícula',
             'name' => 'Nombre',
             'career' => 'Licenciatura',
             'average' => 'Promedio',

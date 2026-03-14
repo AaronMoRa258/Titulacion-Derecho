@@ -5,26 +5,26 @@
 
     <h1>LICENCIATURA</h1>
     <ul>
-        <li v-on:click="changeDegree('all')">TODAS</li>
-        <li v-on:click="changeDegree(1)">DERECHO</li>
-        <li v-on:click="changeDegree(2)">CRIMINOLOGIA</li>
-        <li v-on:click="changeDegree(3)">CONSULTORIA</li>
+        <li v-on:click="changeCareet('all')">TODAS</li>
+        <li v-on:click="changeCareet(1)">DERECHO</li>
+        <li v-on:click="changeCareet(2)">CRIMINOLOGIA</li>
+        <li v-on:click="changeCareet(3)">CONSULTORIA</li>
     </ul>
     <br>
     <h1>PROMEDIO</h1>
     <ul>
-        <li v-on:click="changeAccuracy(0)">TODOS</li>
-        <li v-on:click="changeAccuracy(5)">5</li>
-        <li v-on:click="changeAccuracy(6)">6</li>
-        <li v-on:click="changeAccuracy(7)">7</li>
-        <li v-on:click="changeAccuracy(8)">8</li>
-        <li v-on:click="changeAccuracy(9)">9</li>
+        <li v-on:click="changeAverage(0)">TODOS</li>
+        <li v-on:click="changeAverage(5)">5</li>
+        <li v-on:click="changeAverage(6)">6</li>
+        <li v-on:click="changeAverage(7)">7</li>
+        <li v-on:click="changeAverage(8)">8</li>
+        <li v-on:click="changeAverage(9)">9</li>
     </ul>
     <br>
     <h1>ORDENAR POR</h1>
     <ul>
         <li v-on:click="changeTypeOrder('name')">NOMBRE</li>
-        <li v-on:click="changeTypeOrder('accuracy')">PROMEDIO</li>
+        <li v-on:click="changeTypeOrder('average')">PROMEDIO</li>
     </ul>
     <br>
     <h1>ORDEN</h1>
@@ -63,8 +63,8 @@
 <script>
 import { filter } from '@/Api/Students';
 
-let valAccuracy = 0;
-let valDegree = 'all';
+let valAverage = 0;
+let valCareet = 'all';
 let valOrder = 'asc';
 let valTypeOrder = 'name';
 
@@ -75,25 +75,25 @@ export default {
          *
          */
         async loadData() {
-            const data = await filter(valAccuracy, valDegree, this.pageNumber, valOrder, valTypeOrder);
+            const data = await filter(valAverage, valCareet, this.pageNumber, valOrder, valTypeOrder);
             this.items = data.items;
             this.hasMore = data.hasMore;
         },
         /**
-         * Cambia la licenciatura seleccionada.
-         * 
-         * @param degree Licenciatura seleccionada.
-         */
-        changeDegree(degree) {
-            valDegree = degree;
-        },
-        /**
          * Cambia el promedio seleccionado.
          * 
-         * @param accuracy Promedio seleccionado.
+         * @param average Promedio seleccionado.
          */
-        changeAccuracy(accuracy) {
-            valAccuracy = accuracy;
+        changeAverage(average) {
+            valAverage = average;
+        },
+        /**
+         * Cambia la licenciatura seleccionada.
+         * 
+         * @param careet Licenciatura seleccionada.
+         */
+        changeCareet(careet) {
+            valCareet = careet;
         },
         /**
          * Cambia el orden seleccionado.

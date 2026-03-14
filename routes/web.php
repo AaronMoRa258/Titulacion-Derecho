@@ -17,7 +17,7 @@ Route::get('/Procesos', function () { return Inertia::render('Processes/Index');
 Route::get('/Registrar/Estudiante', function () { return Inertia::render('Students/Create'); })->name('students.create');
 
 // Ruta para mostrar el formulario de registro de procesos
-Route::get('/Registrar/Proceso/{id}', function ($id) { return Inertia::render('Processes/Create', ['studentId' => $id]); })->name('processes.create');
+Route::get('/Registrar/Proceso/{id}', function ($id) { return Inertia::render('Processes/Create', ['idStudent' => $id]); })->name('processes.create');
 
 
 
@@ -28,14 +28,18 @@ Route::post('/Estudiante', [StudentsController::class, 'store'])->name('students
 // Recuperar estudiante para actualización
 Route::get('/Informacion/Estudiante/{id}', [StudentsController::class, 'edit'])->name('students.edit');
 
+Route::get('/Informacion/Proceso/{id}', [ProcessController::class, 'edit'])->name('processes.edit');
+
 // Actualizar informacion de estudiante
 Route::put('/Actualizar/Estudiante/{id}', [StudentsController::class, 'update'])->name('students.update');
+
+Route::put('/Actualizar/Proceso/{id}', [ProcessController::class, 'update'])->name('processes.update');
 
 // Obtener informacion de estudiante con su matricula
 Route::get('/Estudiante/{id}', [StudentsController::class, 'show'])->name('students.show');
 
 // Registrar nuevo proceso
-Route::post('/Proceso', [ProcessController::class, 'store'])->name('process.store');
+Route::post('/Proceso', [ProcessController::class, 'store'])->name('processes.store');
 
 
 

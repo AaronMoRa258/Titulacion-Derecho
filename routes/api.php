@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Carga estudiantes para la pagina principal
-Route::get("/students/{degree}/{average}/{page}/{typeOrder}/{order}", [StudentsController::class, "index"]);
+Route::get("/students/{career}/{average}/{page}/{typeOrder}/{order}", [StudentsController::class, "index"]);
 
-// Carga estudiantes para la pagina principal
+// Carga procesos para la pagina principal
 Route::get("/processes/{modality}/{status}/{typeDate}/{startDate}/{endDate}/{page}/{typeOrder}/{order}", [ProcessController::class, "index"]);

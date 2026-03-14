@@ -17,33 +17,34 @@ class StudentsController extends Controller
      * @param $id Matricula del estudiante
      * @return \Illuminate\Database\Eloquent\Model
      */
-    protected function info($id) {
+    protected function info($id)
+    {
         return Students::select(
-                'students.id as MATRICULA',
-                'students.name as NOMBRE',
-                'degrees.name as LICENCIATURA',
-                'students.average as PROMEDIO',
-                'students.tel as TEL',
-                'students.email as EMAIL'
-            )
-                ->join('degrees', 'students.career', '=', 'degrees.id')
-                ->where('students.id', $id)
-                ->firstOrFail();
+            'students.id as MATRICULA',
+            'students.name as NOMBRE',
+            'degrees.name as LICENCIATURA',
+            'students.average as PROMEDIO',
+            'students.tel as TEL',
+            'students.email as EMAIL'
+        )
+            ->join('degrees', 'students.career', '=', 'degrees.id')
+            ->where('students.id', $id)
+            ->firstOrFail();
     }
 
     /**
      * Obtiene los estudiantes con los filtros de carrera, promedio, ordenamiento y paginacion.
      * 
-     * @param $degree Carrera del estudiante: 'all', 'DERECHO', 'CRIMINOLOGIA', 'CONSULTORIA'
      * @param $average Promedio mínimo del estudiante
+     * @param $career Carrera del estudiante: 'all', 'DERECHO', 'CRIMINOLOGIA', 'CONSULTORIA'
      * @param $page Número de página
      * @param $typeOrder Tipo de orden para filtrar; 'name' o 'average'
      * @param $order Orden de resultados; 'asc' o 'desc'
      * @return \Illuminate\Http\JsonResponse
      */
-    public function index($degree, $average, $page, $typeOrder, $order)
+    public function index($career, $average, $page, $typeOrder, $order)
     {
-        $degree = ($degree == 'all') ? [1, 2, 3] : [$degree];
+        $career = ($career == 'all') ? [1, 2, 3] : [$career];
         $limit = 30;
         $offset = ($page - 1) * $limit;
 
@@ -55,7 +56,7 @@ class StudentsController extends Controller
             'students.average as PROMEDIO'
         )
             ->join('degrees', 'students.career', '=', 'degrees.id')
-            ->whereIn('degrees.id', $degree)
+            ->whereIn('degrees.id', $career)
             ->where('students.average', '>=', $average)
             ->orderBy('students.' . $typeOrder, $order)
             ->offset($offset)
@@ -124,7 +125,7 @@ class StudentsController extends Controller
      * Registra un nuevo estudiante en la base de datos.
      *
      * @param StoreStudentRequest $request Datos de entrada para registrar el estudiante, incluyendo:
-     * - matricula: Matrícula del estudiante
+     * - id: Matrícula del estudiante
      * - name: Nombre del estudiante
      * - career: Carrera del estudiante ('DERECHO', 'CRIMINOLOGIA', 'CONSULTORIA')
      * - average: Promedio del estudiante (opcional)
@@ -139,13 +140,13 @@ class StudentsController extends Controller
             $validatedData = $request->validated();
 
             // Obtener el id de la carrera a partir del nombre
-            $degree = Degrees::where('name', $validatedData['career'])->value('id');
+            $career = Degrees::where('name', $validatedData['career'])->value('id');
 
             // Crear un nuevo estudiante
             $student = new Students();
-            $student->id = str($validatedData['matricula']);
+            $student->id = str($validatedData['id']);
             $student->name = strtoupper($validatedData['name']);
-            $student->career = $degree;
+            $student->career = $career;
             $student->average = $validatedData['average'] ?? 0.0;
             $student->tel = str($validatedData['tel']) ?? "";
             $student->email = $validatedData['email'];
@@ -161,7 +162,7 @@ class StudentsController extends Controller
      * Actualiza la información de un estudiante existente en la base de datos.
      *
      * @param StoreStudentRequest $request Datos de entrada para actualizar el estudiante, incluyendo:
-     * - matricula: Matrícula del estudiante
+     * - id: Matrícula del estudiante
      * - name: Nombre del estudiante
      * - career: Carrera del estudiante ('DERECHO', 'CRIMINOLOGIA', 'CONSULTORIA')
      * - average: Promedio del estudiante (opcional)
@@ -179,10 +180,20 @@ class StudentsController extends Controller
             $degree = Degrees::where('name', $validatedData['career'])->value('id');
 
             // Buscar el estudiante por su matrícula
-            $student = $this->info($id);
+            $student = Students::select(
+                'students.id',
+                'students.name',
+                'degrees.name',
+                'students.average',
+                'students.tel',
+                'students.email'
+            )
+                ->join('degrees', 'students.career', '=', 'degrees.id')
+                ->where('students.id', $id)
+                ->firstOrFail();
 
             // Actualizar la información del estudiante
-            $student->id = str($validatedData['matricula']);
+            $student->id = str($validatedData['id']);
             $student->name = strtoupper($validatedData['name']);
             $student->career = $degree;
             $student->average = $validatedData['average'] ?? 0.0;

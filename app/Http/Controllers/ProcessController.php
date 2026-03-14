@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreProcessRequest;
+use App\Http\Requests\UpdateProcessRequest;
 use App\Models\Ceneval;
 use App\Models\Modalities;
 use App\Models\Process;
+use App\Models\StatusFormats;
+use Inertia\Inertia;
 
 use function Symfony\Component\Clock\now;
 
@@ -64,10 +67,57 @@ class ProcessController extends Controller
     }
 
     /**
+     * Muestra el formulario para actualizar la información de un proceso.
+     *
+     * @param $id Identificador del proceso
+     * @return \Inertia\Response
+     */
+    public function edit($id)
+    {
+        try {
+            $ceneval = [
+                'FOLIO' => '000000000',
+                'FECHA_APLICACION' => '2000/01/01',
+                'CURP' => 'SN'
+            ];
+
+            // Obtener los procesos del estudiante
+            $process = Process::select(
+                'process.id_process as ID',
+                'process.start_date as FECHA_INICIO',
+                'process.id_student as MATRICULA',
+                'modalities.name as MODALIDAD',
+                'process.num_oficio_dae as NUM_OFICIO_DAE',
+                'process.num_oficio_library as NUM_OFICIO_LIBRARY',
+                'status_formats.name as ESTATUS',
+                'process.end_date as FECHA_CONCLUYO',
+            )
+                ->join('modalities', 'process.modality', '=', 'modalities.id')
+                ->join('status_formats', 'process.status', '=', 'status_formats.id')
+                ->where('process.id_process', $id)
+                ->firstOrFail();
+
+            if ($process->MODALIDAD === 'CENEVAL') {
+                $ceneval = Ceneval::select(
+                    'ceneval.folio AS FOLIO',
+                    'ceneval.application_date AS FECHA_APLICACION',
+                    'ceneval.curp AS CURP',
+                )
+                    ->where('ceneval.id_student', $process->MATRICULA)
+                    ->firstOrFail();
+            }
+
+            return Inertia::render('Processes/Update', ['process' => $process, 'ceneval' => $ceneval]);
+        } catch (\Exception $e) {
+            return redirect()->route('students.index')->with('error', 'No se encontró el estudiante con la matrícula proporcionada: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * Registra un nuevo proceso para un estudiante.
      *
      * @param StoreProcessRequest $request Datos de entrada para registrar el proceso, incluyendo:
-     * - studentId: ID del estudiante
+     * - idStudent: ID del estudiante
      * - modality: Modalidad del proceso ('AUTOMATICA' o 'CENEVAL')
      * - folio: Folio de CENEVAL (requerido si la modalidad es 'CENEVAL')
      * - aplicationDate: Fecha de aplicación de CENEVAL (requerido si la modalidad es 'CENEVAL')
@@ -85,7 +135,7 @@ class ProcessController extends Controller
 
             // Crear un nuevo proceso
             $process = new Process();
-            $process->id_student = $validatedData['studentId'];
+            $process->id_student = $validatedData['idStudent'];
             $process->start_date = now();
             $process->modality = $modality;
             $process->status = 0;
@@ -96,18 +146,86 @@ class ProcessController extends Controller
             // Si la modalidad es CENEVAL, crear un nuevo registro en la tabla ceneval
             if ($validatedData['modality'] === 'CENEVAL') {
                 $ceneval = new Ceneval();
-                $ceneval->id_student = $validatedData['studentId'];
+                $ceneval->id_student = $validatedData['idStudent'];
                 $ceneval->folio = $validatedData['folio'];
-                $ceneval->application_date = $validatedData['aplicationDate'];
+                $ceneval->application_date = $validatedData['applicationDate'];
                 $ceneval->curp = $validatedData['curp'];
                 $ceneval->save();
             }
 
             $process->save();
 
-            return redirect()->route('students.show', ['id' => $process->id_student])->with('success', 'Proceso registrado exitosamente.');
+            return redirect()->route('students.show', ['id' => $process->id_student])->with('success', 'Proceso ' . $validatedData['modality'] . ' registrado exitosamente.');
         } catch (\Exception $e) {
-            return redirect()->route('students.show', ['id' => $process->id_student])->with('error', 'Error al registrar el proceso: ' . $e->getMessage());
+            return redirect()->route('students.show', ['id' => $process->id_student])->with('error', 'Error al registrar el proceso ' . $validatedData['modality'] . ': ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Actualiza la información de un proceso existente en la base de datos.
+     *
+     * @param UpdateProcessRequest $request Datos de entrada para actualizar el estudiante, incluyendo:
+     * - start_date: Fecha de inicio del proceso
+     * - idStudent: ID del estudiante
+     * - modality: Modalidad del proceso ('AUTOMATICA' o 'CENEVAL')
+     * - numOficioDae: numero de oficio de dae
+     * - numOficioLibrary: numero de oficio de bibliotecas
+     * - status: Estado de los oficios
+     * - endDate: Fecha de finalizacion del proceso
+     * 
+     * - folio: Folio de CENEVAL (requerido si la modalidad es 'CENEVAL')
+     * - aplicationDate: Fecha de aplicación de CENEVAL (requerido si la modalidad es 'CENEVAL')
+     * - curp: CURP del estudiante (requerido si la modalidad es 'CENEVAL')
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function update(UpdateProcessRequest $request, $id)
+    {
+        try {
+            // Validar los datos de entrada
+            $validatedData = $request->validated();
+
+            // Obtener el id de la modalidad a partir del nombre
+            $status = StatusFormats::where('name', $validatedData['status'])->value('id');
+
+            // Buscar el proceso por su identificador
+            $process = Process::select(
+                'process.id_process',
+                'process.start_date',
+                'process.id_student',
+                'modalities.name AS MODALIDAD',
+                'process.num_oficio_dae',
+                'process.num_oficio_library',
+                'status_formats.name',
+                'process.end_date',
+            )
+                ->join('modalities', 'process.modality', '=', 'modalities.id')
+                ->join('status_formats', 'process.status', '=', 'status_formats.id')
+                ->where('process.id_process', $id)
+                ->firstOrFail();
+
+            $process->num_oficio_dae = $validatedData['numOficioDae'];
+            $process->num_oficio_library = $validatedData['numOficioLibrary'];
+            $process->status = $status;
+            $process->save();
+
+            if ($process->MODALIDAD === 'CENEVAL') {
+                $ceneval = Ceneval::select(
+                    'ceneval.folio',
+                    'ceneval.application_date',
+                    'ceneval.curp',
+                )
+                    ->where('ceneval.id_student', $process->id_student)
+                    ->firstOrFail();
+
+                $ceneval->folio = $validatedData['folio'];
+                $ceneval->application_date = $validatedData['applicationDate'];
+                $ceneval->curp = $validatedData['curp'];
+                $ceneval->save();
+            }
+
+            return redirect()->route('students.show', ['id' => $process->id_student])->with('success', 'Información de la modalidad ' . $process->MODALIDAD . ' actualizada exitosamente.');
+        } catch (\Exception $e) {
+            return redirect()->route('students.show', ['id' => $process->id_student])->with('error', 'Error al actualizar la información de la modalidad ' . $process->MODALIDAD . ': ' . $e->getMessage());
         }
     }
 }

@@ -3,7 +3,7 @@
     <br>
 
     <form @submit.prevent="submit">
-        <input type="hidden" v-model="form.studentId">
+        <input type="hidden" v-model="form.idStudent">
         <br>
         <label for="modality">MODALIDAD: </label>
         <input type="text" id="modality" v-model="form.modality">
@@ -18,9 +18,9 @@
         </div>
         <br>
         <label for="dateAplication" v-if="form.modality == 'CENEVAL'">FECHA DE APLICACIÓN: </label>
-        <input type="date" id="dateAplication" v-model="form.aplicationDate" v-if="form.modality == 'CENEVAL'">
-        <div v-if="form.errors.aplicationDate">
-            {{ form.errors.aplicationDate }}
+        <input type="date" id="dateAplication" v-model="form.applicationDate" v-if="form.modality == 'CENEVAL'">
+        <div v-if="form.errors.applicationDate">
+            {{ form.errors.applicationDate }}
         </div>
         <br>
         <br>
@@ -32,14 +32,14 @@
 import { useForm } from '@inertiajs/vue3'
 
 const props = defineProps({
-    studentId: String
+    idStudent: String
 })
 
 const form = useForm({
-    studentId: props.studentId,
+    idStudent: props.idStudent,
     modality: '',
     folio: '000000000',
-    aplicationDate: '1970-01-01',
+    applicationDate: '1970-01-01',
     curp: 'SN',
 })
 

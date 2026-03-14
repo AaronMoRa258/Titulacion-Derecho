@@ -25,6 +25,7 @@
     <br>
     <table>
         <tr>
+            <th>EDITAR PROCESO</th>
             <th>FECHA INICIO</th>
             <th>MODALIDAD</th>
             <th>ESTATUS</th>
@@ -33,6 +34,7 @@
             <th>FECHA CONCLUYO</th>
         </tr>
         <tr v-for="item in process" :key="item.ID">
+            <td><button @click="$inertia.get(route('processes.edit', { id: item.ID }))">Editar</button></td>
             <td>{{ item.FECHA_INICIO }}</td>
             <td>{{ item.MODALIDAD }}</td>
             <td>{{ item.ESTATUS }}</td>

@@ -106,20 +106,20 @@ export default {
             valModality = modality;
         },
         /**
-         * Cambia el estatus del filtro.
-         * 
-         * @param status El estatus seleccionado.
-         */
-        changeStatus(status) {
-            valStatus = status;
-        },
-        /**
          * Cambia el orden de los resultados.
          * 
          * @param order El orden seleccionado.
          */
         changeOrder(order) {
             valOrder = order;
+        },
+        /**
+         * Cambia el estatus del filtro.
+         * 
+         * @param status El estatus seleccionado.
+         */
+        changeStatus(status) {
+            valStatus = status;
         },
         /**
         * Cambia el tipo de fecha para filtrar.
