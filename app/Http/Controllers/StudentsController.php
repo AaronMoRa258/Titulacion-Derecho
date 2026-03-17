@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreStudentRequest;
+use App\Models\Ceneval;
 use App\Models\Degrees;
+use App\Models\MemSSPP;
 use App\Models\Process;
 use App\Models\Students;
 use Inertia\Inertia;
@@ -97,11 +99,15 @@ class StudentsController extends Controller
     public function show($id)
     {
         try {
+            // Variables respaldo
+            $procCeneval = $procMSSPP = false;
+            $ceneval = [];
+
             // Obtener el estudiante con su matricula
             $student = $this->info($id);
 
             // Obtener los procesos del estudiante
-            $process = Process::select(
+            $processes = Process::select(
                 'process.id_process as ID',
                 'process.start_date as FECHA_INICIO',
                 'modalities.name as MODALIDAD',
@@ -115,7 +121,43 @@ class StudentsController extends Controller
                 ->where('process.id_student', $id)
                 ->get();
 
-            return Inertia::render('Students/Show', ['student' => $student, 'process' => $process]);
+            // Verifica si alguna de las modalidades que tiene el estudiante corresponde a alguna con informacion extra
+            foreach ($processes as $process) {
+                if ($process->MODALIDAD == 'CENEVAL') {
+                    $procCeneval = true;
+                } else if ($process->MODALIDAD == 'MEMORIAS DE SS Y PP') {
+                    $procMSSPP = true;
+                }
+            }
+
+            // Verifica si el estudiante tiene activo un proceso con modalidad ceneval
+            if ($procCeneval) {
+                $ceneval = Ceneval::select(
+                    'ceneval.folio AS FOLIO',
+                    'ceneval.application_date AS FECHA_APLICACION',
+                    'ceneval.curp AS CURP',
+                )
+                    ->where('ceneval.id_student', $id)
+                    ->firstOrFail();
+            }
+
+            // Verifica si el estudiante tiene activo un proceso con modalidad MemSSPP
+            if ($procMSSPP) {
+                $memsspp = MemSSPP::select(
+                    'memsspp.position AS CARGO',
+                    'professors.name AS PROFESOR',
+                    'status_formats_assignment.name AS ESTATUS_OFICIO_ASIGNACION',
+                    'memsspp.send_assignment_date AS FECHA_ENVIO_ASIGNACION',
+                    'memsspp.vote_date AS FECHA_VOTO',
+                )
+                    ->join('status_formats_assignment', 'status_formats_assignment.id', '=', 'memsspp.of_assignment_status')
+                    ->join('professors', 'professors.id', '=', 'memsspp.professor')
+                    ->where('memsspp.id_student', $id)
+                    ->get();
+            }
+
+
+            return Inertia::render('Students/Show', ['student' => $student, 'process' => $processes, 'ceneval' => $ceneval, 'memsspp' => $memsspp]);
         } catch (\Exception $e) {
             return redirect()->route('students.index')->with('error', 'No se encontró el estudiante con la matrícula proporcionada: ' . $e->getMessage());
         }
@@ -142,7 +184,7 @@ class StudentsController extends Controller
             // Obtener el id de la carrera a partir del nombre
             $career = Degrees::where('name', $validatedData['career'])->value('id');
 
-            // Crear un nuevo estudiante
+            // Crear un nuevo estudiante con la informacion recibida
             $student = new Students();
             $student->id = str($validatedData['id']);
             $student->name = strtoupper($validatedData['name']);
@@ -177,25 +219,16 @@ class StudentsController extends Controller
             $validatedData = $request->validated();
 
             // Obtener el id de la carrera a partir del nombre
-            $degree = Degrees::where('name', $validatedData['career'])->value('id');
+            $career = Degrees::where('name', $validatedData['career'])->value('id');
 
             // Buscar el estudiante por su matrícula
-            $student = Students::select(
-                'students.id',
-                'students.name',
-                'degrees.name',
-                'students.average',
-                'students.tel',
-                'students.email'
-            )
-                ->join('degrees', 'students.career', '=', 'degrees.id')
-                ->where('students.id', $id)
+            $student = Students::where('students.id', $id)
                 ->firstOrFail();
 
             // Actualizar la información del estudiante
             $student->id = str($validatedData['id']);
             $student->name = strtoupper($validatedData['name']);
-            $student->career = $degree;
+            $student->career = $career;
             $student->average = $validatedData['average'] ?? 0.0;
             $student->tel = str($validatedData['tel']) ?? "";
             $student->email = $validatedData['email'];

@@ -5,9 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreProcessRequest;
 use App\Http\Requests\UpdateProcessRequest;
 use App\Models\Ceneval;
+use App\Models\MemSSPP;
 use App\Models\Modalities;
 use App\Models\Process;
+use App\Models\Professors;
 use App\Models\StatusFormats;
+use App\Models\StatusFormatsAssignment;
 use Inertia\Inertia;
 
 use function Symfony\Component\Clock\now;
@@ -18,7 +21,7 @@ class ProcessController extends Controller
     /**
      * Obtiene los procesos con los filtros de modalidad, estatus, fechas, ordenamiento y paginacion.
      *
-     * @param $modality Modalidad del proceso: 'all', 'AUTOMATICA', 'CENEVAL'
+     * @param $modality Modalidad del proceso: 'all', 'AUTOMATICA', 'CENEVAL', 'MEMORIAS DE SS Y PP'
      * @param $status Estado del proceso; 'all', 'DESCONOCIDO', 'PENDIENTES', 'POR ELABORAR', 'ELABORADOS', 'EN FIRMA', 'LISTOS', 'NOTIFICADO', 'ENTREGADOS'
      * @param $typeDate Tipo de fecha para filtrar: 'start_date' o 'end_date'
      * @param $startDate Fecha de inicio: yyyy-mm-dd
@@ -30,7 +33,7 @@ class ProcessController extends Controller
      */
     public function index($modality, $status, $typeDate, $startDate, $endDate, $page, $typeOrder, $order)
     {
-        $modality = ($modality == 'all') ? [1, 2] : [$modality];
+        $modality = ($modality == 'all') ? [1, 2, 3] : [$modality];
         $status = ($status == 'all') ? [0, 1, 2, 3, 4, 5, 6, 7] : [$status];
         $limit = 30;
         $offset = ($page - 1) * $limit;
@@ -75,11 +78,11 @@ class ProcessController extends Controller
     public function edit($id)
     {
         try {
-            $ceneval = [
-                'FOLIO' => '000000000',
-                'FECHA_APLICACION' => '2000/01/01',
-                'CURP' => 'SN'
-            ];
+            // Variables respaldo
+            $ceneval = [];
+            $memssppDir = [];
+            $memssppLec1 = [];
+            $memssppLec2 = [];
 
             // Obtener los procesos del estudiante
             $process = Process::select(
@@ -97,6 +100,7 @@ class ProcessController extends Controller
                 ->where('process.id_process', $id)
                 ->firstOrFail();
 
+            // Verifica si tiene activo un proceso de modalidad ceneval
             if ($process->MODALIDAD === 'CENEVAL') {
                 $ceneval = Ceneval::select(
                     'ceneval.folio AS FOLIO',
@@ -107,7 +111,49 @@ class ProcessController extends Controller
                     ->firstOrFail();
             }
 
-            return Inertia::render('Processes/Update', ['process' => $process, 'ceneval' => $ceneval]);
+            // Verifica si tiene activo un proceso de modalidad MemSSPP
+            if ($process->MODALIDAD === 'MEMORIAS DE SS Y PP') {
+                $memssppDir = MemSSPP::select(
+                    'memsspp.position AS CARGO',
+                    'professors.name AS PROFESOR',
+                    'status_formats_assignment.name AS ESTATUS_OFICIO_ASIGNACION',
+                    'memsspp.send_assignment_date AS FECHA_ENVIO_ASIGNACION',
+                    'memsspp.vote_date AS FECHA_VOTO',
+                )
+                    ->join('status_formats_assignment', 'status_formats_assignment.id', '=', 'memsspp.of_assignment_status')
+                    ->join('professors', 'professors.id', '=', 'memsspp.professor')
+                    ->where('memsspp.id_student', $process->MATRICULA)
+                    ->where('memsspp.position', 'DIRECTOR')
+                    ->firstOrFail();
+
+                $memssppLec1 = MemSSPP::select(
+                    'memsspp.position AS CARGO',
+                    'professors.name AS PROFESOR',
+                    'status_formats_assignment.name AS ESTATUS_OFICIO_ASIGNACION',
+                    'memsspp.send_assignment_date AS FECHA_ENVIO_ASIGNACION',
+                    'memsspp.vote_date AS FECHA_VOTO',
+                )
+                    ->join('status_formats_assignment', 'status_formats_assignment.id', '=', 'memsspp.of_assignment_status')
+                    ->join('professors', 'professors.id', '=', 'memsspp.professor')
+                    ->where('memsspp.id_student', $process->MATRICULA)
+                    ->where('memsspp.position', 'LECTOR 1')
+                    ->firstOrFail();
+
+                $memssppLec2 = MemSSPP::select(
+                    'memsspp.position AS CARGO',
+                    'professors.name AS PROFESOR',
+                    'status_formats_assignment.name AS ESTATUS_OFICIO_ASIGNACION',
+                    'memsspp.send_assignment_date AS FECHA_ENVIO_ASIGNACION',
+                    'memsspp.vote_date AS FECHA_VOTO',
+                )
+                    ->join('status_formats_assignment', 'status_formats_assignment.id', '=', 'memsspp.of_assignment_status')
+                    ->join('professors', 'professors.id', '=', 'memsspp.professor')
+                    ->where('memsspp.id_student', $process->MATRICULA)
+                    ->where('memsspp.position', 'LECTOR 2')
+                    ->firstOrFail();
+            }
+
+            return Inertia::render('Processes/Update', ['process' => $process, 'ceneval' => $ceneval, 'memssppDir' => $memssppDir, 'memssppLec1' => $memssppLec1, 'memssppLec2' => $memssppLec2]);
         } catch (\Exception $e) {
             return redirect()->route('students.index')->with('error', 'No se encontró el estudiante con la matrícula proporcionada: ' . $e->getMessage());
         }
@@ -188,33 +234,19 @@ class ProcessController extends Controller
             $status = StatusFormats::where('name', $validatedData['status'])->value('id');
 
             // Buscar el proceso por su identificador
-            $process = Process::select(
-                'process.id_process',
-                'process.start_date',
-                'process.id_student',
-                'modalities.name AS MODALIDAD',
-                'process.num_oficio_dae',
-                'process.num_oficio_library',
-                'status_formats.name',
-                'process.end_date',
-            )
-                ->join('modalities', 'process.modality', '=', 'modalities.id')
-                ->join('status_formats', 'process.status', '=', 'status_formats.id')
-                ->where('process.id_process', $id)
+            $process = Process::where('process.id_process', $id)
                 ->firstOrFail();
 
+            // Actualiza informacion principal del proceso
             $process->num_oficio_dae = $validatedData['numOficioDae'];
             $process->num_oficio_library = $validatedData['numOficioLibrary'];
             $process->status = $status;
+            $process->end_date = $validatedData['endDate'];
             $process->save();
 
-            if ($process->MODALIDAD === 'CENEVAL') {
-                $ceneval = Ceneval::select(
-                    'ceneval.folio',
-                    'ceneval.application_date',
-                    'ceneval.curp',
-                )
-                    ->where('ceneval.id_student', $process->id_student)
+            // Verifica si tiene un proceso activo de modalidad ceneval y actualiza informacion
+            if ($process->modality == 2) {
+                $ceneval = Ceneval::where('ceneval.id_student', $process->id_student)
                     ->firstOrFail();
 
                 $ceneval->folio = $validatedData['folio'];
@@ -223,9 +255,48 @@ class ProcessController extends Controller
                 $ceneval->save();
             }
 
-            return redirect()->route('students.show', ['id' => $process->id_student])->with('success', 'Información de la modalidad ' . $process->MODALIDAD . ' actualizada exitosamente.');
+            // Verifica si tiene un proceso activo de modalidad MemSSPP y actualiza informacion
+            if ($process->modality == 3) {
+                $memssppDir = MemSSPP::where('memsspp.id_student', $process->id_student)
+                    ->where('memsspp.position', 'DIRECTOR')
+                    ->firstOrFail();
+                $dir = Professors::where('name', $validatedData['director'])->value('id');
+                $statusDir = StatusFormatsAssignment::where('name', $validatedData['status_of_dir'])->value('id');
+
+                $memssppDir->professor = $dir;
+                $memssppDir->of_assignment_status = $statusDir;
+                $memssppDir->send_assignment_date = $validatedData['date_of_dir'];
+                $memssppDir->vote_date = $validatedData['date_vote_dir'];
+                $memssppDir->save();
+
+                $memssppLec1 = MemSSPP::where('memsspp.id_student', $process->id_student)
+                    ->where('memsspp.position', 'LECTOR 1')
+                    ->firstOrFail();
+                $lec1 = Professors::where('name', $validatedData['lec_1'])->value('id');
+                $statusLec1 = StatusFormatsAssignment::where('name', $validatedData['status_of_lec_1'])->value('id');
+
+                $memssppLec1->professor = $lec1;
+                $memssppLec1->of_assignment_status = $statusLec1;
+                $memssppLec1->send_assignment_date = $validatedData['date_of_lec_1'];
+                $memssppLec1->vote_date = $validatedData['date_vote_lec_1'];
+                $memssppLec1->save();
+
+                $memssppLec2 = MemSSPP::where('memsspp.id_student', $process->id_student)
+                    ->where('memsspp.position', 'LECTOR 2')
+                    ->firstOrFail();
+                $lec2 = Professors::where('name', $validatedData['lec_2'])->value('id');
+                $statusLec2 = StatusFormatsAssignment::where('name', $validatedData['status_of_lec_2'])->value('id');
+
+                $memssppLec2->professor = $lec2;
+                $memssppLec2->of_assignment_status = $statusLec2;
+                $memssppLec2->send_assignment_date = $validatedData['date_of_lec_2'];
+                $memssppLec2->vote_date = $validatedData['date_vote_lec_2'];
+                $memssppLec2->save();
+            }
+
+            return redirect()->route('students.show', ['id' => $process->id_student])->with('success', 'Información de la modalidad actualizada exitosamente.');
         } catch (\Exception $e) {
-            return redirect()->route('students.show', ['id' => $process->id_student])->with('error', 'Error al actualizar la información de la modalidad ' . $process->MODALIDAD . ': ' . $e->getMessage());
+            return redirect()->route('students.show', ['id' => $process->id_student])->with('error', 'Error al actualizar la información de la modalidad: ' . $e->getMessage());
         }
     }
 }

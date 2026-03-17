@@ -5,7 +5,7 @@
     <div v-if="page.props.flash.error">
         {{ page.props.flash.error }}
     </div>
-
+    
     <h1>Informacion de Estudiante</h1>
     <br>
     <h1>{{ student.NOMBRE }}</h1>
@@ -36,17 +36,47 @@
         <tr v-for="item in process" :key="item.ID">
             <td><button @click="$inertia.get(route('processes.edit', { id: item.ID }))">Editar</button></td>
             <td>{{ item.FECHA_INICIO }}</td>
-            <td>{{ item.MODALIDAD }}</td>
+            <td @click="showProcess(item)">{{ item.MODALIDAD }}</td>
             <td>{{ item.ESTATUS }}</td>
             <td>{{ item.NUM_OFICIO_DAE }}</td>
-            <td>{{ item.NUM_OFICIO_LIBRARY }}</td>
+            <td >{{ item.NUM_OFICIO_LIBRARY }}</td>
             <td v-if="item.FECHA_FIN != '1970-01-01'">{{ item.FECHA_FIN }}</td>
         </tr>
     </table>
     <br>
+    <br>
+    <table v-if="activeProcess && activeProcess.MODALIDAD === 'CENEVAL'">
+        <tr>
+            <th>FOLIO</th>
+            <th>FECHA DE APLICACION</th>
+            <th>CURP</th>
+        </tr>
+        <tr>
+            <td>{{ ceneval.FOLIO }}</td>
+            <td>{{ ceneval.FECHA_APLICACION }}</td>
+            <td>{{ ceneval.CURP }}</td>
+        </tr>
+    </table>
+    <table v-if="activeProcess && activeProcess.MODALIDAD === 'MEMORIAS DE SS Y PP'">
+        <tr>
+            <th>CARGO</th>
+            <th>PROFESOR</th>
+            <th>ESTATUS OFICIO ASIGNACION</th>
+            <th>FECHA ENVIO ASIGNACION</th>
+            <th>FECHA VOTO</th>
+        </tr>
+        <tr v-for="item in memsspp" :key="item.CARGO">
+            <td>{{ item.CARGO }}</td>
+            <td>{{ item.PROFESOR }}</td>
+            <td>{{ item.ESTATUS_OFICIO_ASIGNACION }}</td>
+            <td v-if="item.FECHA_ENVIO_ASIGNACION != '1970-01-01'">{{ item.FECHA_ENVIO_ASIGNACION }}</td>
+            <td v-if="item.FECHA_VOTO != '1970-01-01'">{{ item.FECHA_VOTO }}</td>
+        </tr>
+    </table>
 </template>
 
 <script setup>
+import { ref } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 
 const page = usePage()
@@ -54,5 +84,13 @@ const page = usePage()
 defineProps({
     student: Object,
     process: Array,
+    ceneval: Object,
+    memsspp: Object,
 })
+
+const activeProcess = ref(null);
+
+function showProcess(process) {
+    activeProcess.value = process;
+}
 </script>

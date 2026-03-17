@@ -8,11 +8,13 @@
         <li v-on:click="changeModality('all')">TODAS</li>
         <li v-on:click="changeModality(1)">AUTOMATICA</li>
         <li v-on:click="changeModality(2)">CENEVAL</li>
+        <li v-on:click="changeModality(3)">MEMORIAS DE SS Y PP</li>
     </ul>
     <br>
     <h1>ESTATUS OFICIOS</h1>
     <ul>
-        <li v-on:click="changeStatus(0)">TODOS</li>
+        <li v-on:click="changeStatus('all')">TODOS</li>
+        <li v-on:click="changeStatus(0)">DESCONOCIDO</li>
         <li v-on:click="changeStatus(1)">PENDIENTES</li>
         <li v-on:click="changeStatus(2)">POR ELABORAR</li>
         <li v-on:click="changeStatus(3)">ELABORADOS</li>
@@ -84,7 +86,7 @@ let valOrder = 'asc';
 let valTypeDate = 'start_date';
 let valTypeOrder = 'name';
 let valStartDate = '2015-01-01';
-let valStatus = 0;
+let valStatus = 'all';
 
 export default {
     methods: {

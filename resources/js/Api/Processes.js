@@ -11,7 +11,7 @@
  * @param {*} typeOrder Tipo de orden para filtrar ('name', 'start_date', 'end_date')
  * @returns 
  */
-export async function filter(modality = "all", status = 0, typeDate = 'start_date', startDate = '2015-01-01', endDate = '2015-01-01', page = 1, order = "asc", typeOrder = "name") {
+export async function filter(modality = "all", status = 'all', typeDate = 'start_date', startDate = '2015-01-01', endDate = '2015-01-01', page = 1, order = "asc", typeOrder = "name") {
     const res = await fetch(`/api/processes/${modality}/${status}/${typeDate}/${startDate}/${endDate}/${page}/${typeOrder}/${order}`);
     const data = await res.json();
     const noMore = !data || data.length < 30;
