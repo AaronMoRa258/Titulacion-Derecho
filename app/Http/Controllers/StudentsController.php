@@ -101,7 +101,7 @@ class StudentsController extends Controller
         try {
             // Variables respaldo
             $procCeneval = $procMSSPP = false;
-            $ceneval = [];
+            $ceneval = $memsspp = [];
 
             // Obtener el estudiante con su matricula
             $student = $this->info($id);
@@ -121,7 +121,7 @@ class StudentsController extends Controller
                 ->where('process.id_student', $id)
                 ->get();
 
-            // Verifica si alguna de las modalidades que tiene el estudiante corresponde a alguna con informacion extra
+            // Verificar si alguna modalidad corresponde a alguna con informacion extra
             foreach ($processes as $process) {
                 if ($process->MODALIDAD == 'CENEVAL') {
                     $procCeneval = true;
@@ -130,8 +130,9 @@ class StudentsController extends Controller
                 }
             }
 
-            // Verifica si el estudiante tiene activo un proceso con modalidad ceneval
+            // Verificar si el estudiante tiene activo un proceso con modalidad ceneval
             if ($procCeneval) {
+                // Recuperar informacion sobre modalidad ceneval
                 $ceneval = Ceneval::select(
                     'ceneval.folio AS FOLIO',
                     'ceneval.application_date AS FECHA_APLICACION',
@@ -141,8 +142,9 @@ class StudentsController extends Controller
                     ->firstOrFail();
             }
 
-            // Verifica si el estudiante tiene activo un proceso con modalidad MemSSPP
+            // Verificar si el estudiante tiene activo un proceso con modalidad MemSSPP
             if ($procMSSPP) {
+                // Recuperar informacion sobre modalidad memsspp
                 $memsspp = MemSSPP::select(
                     'memsspp.position AS CARGO',
                     'professors.name AS PROFESOR',

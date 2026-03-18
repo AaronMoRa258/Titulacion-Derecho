@@ -21,10 +21,10 @@ class UpdateProcessRequest extends FormRequest
             'numOficioDae' => 'nullable|string|between:6,9',
             'numOficioLibrary' => 'nullable|string|between:6,9',
             'status' => 'required|string|exists:status_formats,name',
-            'endDate' => 'required|date|after_or_equal:1970-01-01|before_or_equal:today',
+            'endDate' => 'required|date|after_or_equal:2020-01-01|before_or_equal:today',
 
             'folio' => 'required|numeric|digits:9',
-            'applicationDate' => 'required|date|after_or_equal:2020-01-01|before:today',
+            'applicationDate' => 'required|date|after_or_equal:2000-01-01|before:today',
             'curp' => 'required|string',
 
             'director' => 'required|string|exists:professors,name',
@@ -59,7 +59,7 @@ class UpdateProcessRequest extends FormRequest
             'status.exists' => 'No se encontró el valor de estatus indicados.',
             'endDate.required' => 'La fecha de inicio del proceso es obligatoria.',
             'endDate.date' => 'La fecha de aplicación debe ser una fecha válida.',
-            'endDate.after_or_equal' => 'La fecha de inicio debe ser despues del 01/01/1970.',
+            'endDate.after_or_equal' => 'La fecha de inicio debe ser despues del 01/01/2020.',
             'endDate.before_or_equal' => 'La fecha de inicio debe ser antes de hoy.',
 
             'folio.required' => 'El folio es obligatorio.',
@@ -67,7 +67,7 @@ class UpdateProcessRequest extends FormRequest
             'folio.digits' => 'El folio debe contener exactamente 9 dígitos.',
             'applicationDate.required' => 'La fecha de aplicación es obligatoria.',
             'applicationDate.date' => 'La fecha de aplicación debe ser una fecha válida.',
-            'applicationDate.after_or_equal' => 'La fecha de aplicación debe ser despues del 01/01/2020.',
+            'applicationDate.after_or_equal' => 'La fecha de aplicación debe ser despues del 01/01/2000.',
             'applicationDate.before' => 'La fecha de aplicación debe ser una fecha anterior a hoy.',
             'curp.required' => 'La CURP es obligatoria.',
 

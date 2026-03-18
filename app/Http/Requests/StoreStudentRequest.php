@@ -55,12 +55,12 @@ class StoreStudentRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'id' => 'Matrícula',
-            'name' => 'Nombre',
-            'career' => 'Licenciatura',
-            'average' => 'Promedio',
-            'tel' => 'Teléfono',
-            'email' => 'Correo electrónico',
+            'id' => 'Matrícula.',
+            'name' => 'Nombre.',
+            'career' => 'Licenciatura.',
+            'average' => 'Promedio.',
+            'tel' => 'Teléfono.',
+            'email' => 'Correo electrónico.',
         ];
     }
 }

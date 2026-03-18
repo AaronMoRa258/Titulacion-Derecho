@@ -40,7 +40,7 @@
             <td>{{ item.ESTATUS }}</td>
             <td>{{ item.NUM_OFICIO_DAE }}</td>
             <td >{{ item.NUM_OFICIO_LIBRARY }}</td>
-            <td v-if="item.FECHA_FIN != '1970-01-01'">{{ item.FECHA_FIN }}</td>
+            <td v-if="item.FECHA_FIN != '2020-01-01'">{{ item.FECHA_FIN }}</td>
         </tr>
     </table>
     <br>
@@ -53,7 +53,7 @@
         </tr>
         <tr>
             <td>{{ ceneval.FOLIO }}</td>
-            <td>{{ ceneval.FECHA_APLICACION }}</td>
+            <td v-if="ceneval.FECHA_APLICACION != '2000-01-01'">{{ ceneval.FECHA_APLICACION }}</td>
             <td>{{ ceneval.CURP }}</td>
         </tr>
     </table>
@@ -69,8 +69,8 @@
             <td>{{ item.CARGO }}</td>
             <td>{{ item.PROFESOR }}</td>
             <td>{{ item.ESTATUS_OFICIO_ASIGNACION }}</td>
-            <td v-if="item.FECHA_ENVIO_ASIGNACION != '1970-01-01'">{{ item.FECHA_ENVIO_ASIGNACION }}</td>
-            <td v-if="item.FECHA_VOTO != '1970-01-01'">{{ item.FECHA_VOTO }}</td>
+            <td v-if="item.FECHA_ENVIO_ASIGNACION != '2020-01-01'">{{ item.FECHA_ENVIO_ASIGNACION }}</td>
+            <td v-if="item.FECHA_VOTO != '2020-01-01'">{{ item.FECHA_VOTO }}</td>
         </tr>
     </table>
 </template>
