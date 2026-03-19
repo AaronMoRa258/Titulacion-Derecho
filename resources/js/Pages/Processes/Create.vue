@@ -34,10 +34,16 @@
 
         <br v-if="form.modality == 'MEMORIAS DE SS Y PP'">
         <label for="director" v-if="form.modality == 'MEMORIAS DE SS Y PP'">DIRECTOR: </label>
-        <input type="text" id="director" v-model="form.director" v-if="form.modality == 'MEMORIAS DE SS Y PP'">
+        <input type="text" id="director" v-model="form.director" v-if="form.modality == 'MEMORIAS DE SS Y PP'"
+            @input="searchProfessor(0, form.director)">
         <div v-if="form.errors.director">
             {{ form.errors.director }}
         </div>
+        <ul v-if="resultsDir.length">
+            <li v-for="item in resultsDir" :key="item.id" @click="selectedProfessor(item.NOMBRE, 0)">
+                {{ item.NOMBRE }}
+            </li>
+        </ul>
 
         <br>
         <br>
@@ -46,12 +52,13 @@
 </template>
 
 <script setup>
+import { ref } from 'vue';
 import { useForm } from '@inertiajs/vue3'
 
+const resultsDir = ref([]);
 const props = defineProps({
     idStudent: String
-})
-
+});
 const form = useForm({
     idStudent: props.idStudent,
     modality: '',
@@ -59,9 +66,58 @@ const form = useForm({
     applicationDate: '2000-01-01',
     curp: 'SN',
     director: 'SN',
-})
+});
+
+let timeout = null;
 
 function submit() {
-    form.post(route('processes.store'))
+    if (form.modality == 'MEMORIAS DE SS Y PP' && form.director == 'SN') {
+        alert('Debe ingresar el nombre de algun profesor para que haga de director.');
+    } else {
+        form.post(route('processes.store'))
+    }
+}
+
+// Mandar a llamar funcion que consulta la api para obtener nombres de profesores
+function searchProfessor(position, value) {
+    clearTimeout(timeout);
+
+    timeout = setTimeout(() => {
+        fetchResults(position, value);
+    }, 500);
+}
+
+// Colocar nombre seleccionado en el input correspondiente y vaciar su arreglo correspondiente
+function selectedProfessor(name, position) {
+    form.director = name;
+    resultsDir.value = [];
+}
+
+// Validar cadena recibida y consultar api de profesores
+async function fetchResults(position, value) {
+    if (!value) return;
+
+    let likeName = value.toUpperCase()
+
+    // Verificar que la cadena no sea el grado del profesor
+    if (likeName.includes('MTRO') || likeName.includes('DR.') || likeName.includes('MTRA') || likeName.includes('DRA.')) return;
+
+    // Verificar que la cadena tenga al menos 4 caracteres
+    if (likeName.length >= 4) {
+        try {
+            const res = await fetch(`/api/professors/${likeName}`);
+            const data = await res.json();
+
+            // Asignar datos a arreglo
+            resultsDir.value = data;
+
+        } catch (error) {
+            console.error(error);
+        }
+    } else {
+        // Vaciar arreglo
+        resultsDir.value = [];
+
+    }
 }
 </script>

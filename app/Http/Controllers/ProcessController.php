@@ -63,7 +63,7 @@ class ProcessController extends Controller
 
         // Verificar si se encontraron procesos
         if ($process->isEmpty()) {
-            return response()->json(['error' => 'No se encontraron resultadoss'], 404);
+            return response()->json(['error' => 'No se encontraron resultados'], 404);
         }
 
         return response()->json($process);
