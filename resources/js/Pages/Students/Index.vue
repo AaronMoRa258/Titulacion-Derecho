@@ -3,6 +3,10 @@
         {{ page.props.flash.error }}
     </div>
 
+    <label for="likeName">NOMBRE: </label>
+    <input id="likeName" v-model="valLikeName" type="text">
+    <br>
+    <br>
     <h1>LICENCIATURA</h1>
     <ul>
         <li v-on:click="changeCareet('all')">TODAS</li>
@@ -11,15 +15,9 @@
         <li v-on:click="changeCareet(3)">CONSULTORIA</li>
     </ul>
     <br>
-    <h1>PROMEDIO</h1>
-    <ul>
-        <li v-on:click="changeAverage(0)">TODOS</li>
-        <li v-on:click="changeAverage(5)">5</li>
-        <li v-on:click="changeAverage(6)">6</li>
-        <li v-on:click="changeAverage(7)">7</li>
-        <li v-on:click="changeAverage(8)">8</li>
-        <li v-on:click="changeAverage(9)">9</li>
-    </ul>
+    <label for="average">PROMEDIO: </label>
+    <input id="average" type="number" max="10" min="0" step="0.1" v-model="valAverage">
+    <br>
     <br>
     <h1>ORDENAR POR</h1>
     <ul>
@@ -40,55 +38,54 @@
     <br>
     <br>
     <table>
-        <tr>
-            <th>MATRICULA</th>
-            <th>NOMBRE</th>
-            <th>LICENCIATURA</th>
-            <th>PROMEDIO</th>
-        </tr>
-        <tr v-for="item in items" :key="item.MATRICULA">
-            <td>{{ item.MATRICULA }}</td>
-            <td>{{ item.NOMBRE }}</td>
-            <td>{{ item.LICENCIATURA }}</td>
-            <td>{{ item.PROMEDIO }}</td>
-        </tr>
+        <thead>
+            <tr>
+                <th>MATRICULA</th>
+                <th>NOMBRE</th>
+                <th>LICENCIATURA</th>
+                <th>PROMEDIO</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr v-for="item in items" :key="item.MATRICULA">
+                <td @click="showStudent(item.MATRICULA)">{{ item.MATRICULA }}</td>
+                <td @click="showStudent(item.MATRICULA)">{{ item.NOMBRE }}</td>
+                <td>{{ item.LICENCIATURA }}</td>
+                <td>{{ item.PROMEDIO }}</td>
+            </tr>
+        </tbody>
     </table>
     <br>
     <br>
     <button v-if="pageNumber > 1" v-on:click="pageNumber-- && loadData()">ANTERIOR</button>
     <br>
-    <button v-if="hasMore" v-on:click="pageNumbers++ && loadData()">SIGUIENTE</button>
+    <button v-if="hasMore" v-on:click="pageNumber++ && loadData()">SIGUIENTE</button>
 </template>
 
 <script>
 import { filter } from '@/Api/Students';
+import { router } from '@inertiajs/vue3'
+
 
 let valAverage = 0;
 let valCareet = 'all';
+let valLikeName = '';
 let valOrder = 'asc';
 let valTypeOrder = 'name';
 
 export default {
     methods: {
         /**
-         * Carga los datos de la API con los filtros seleccionados.
+         * Cargar los datos de la API con los filtros seleccionados.
          *
          */
         async loadData() {
-            const data = await filter(valAverage, valCareet, this.pageNumber, valOrder, valTypeOrder);
+            const data = await filter(valAverage, valCareet, valLikeName, this.pageNumber, valOrder, valTypeOrder);
             this.items = data.items;
             this.hasMore = data.hasMore;
         },
         /**
-         * Cambia el promedio seleccionado.
-         * 
-         * @param average Promedio seleccionado.
-         */
-        changeAverage(average) {
-            valAverage = average;
-        },
-        /**
-         * Cambia la licenciatura seleccionada.
+         * Cambiar la licenciatura seleccionada.
          * 
          * @param careet Licenciatura seleccionada.
          */
@@ -96,7 +93,7 @@ export default {
             valCareet = careet;
         },
         /**
-         * Cambia el orden seleccionado.
+         * Cambiar el orden seleccionado.
          * 
          * @param order Orden seleccionado.
          */
@@ -104,12 +101,20 @@ export default {
             valOrder = order;
         },
         /**
-         * Cambia el tipo de orden seleccionado.
+         * Cambiar el tipo de orden seleccionado.
          * 
          * @param type Tipo de orden seleccionado.
          */
         changeTypeOrder(type) {
             valTypeOrder = type;
+        },
+        /**
+         * Cambiar al perfil del estudiante seleccionado.
+         * 
+         * @param id Matricula del estudiante.
+         */
+        showStudent(id) {
+            router.visit(route('students.show', id))
         }
     },
     data() {

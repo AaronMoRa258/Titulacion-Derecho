@@ -14,7 +14,7 @@ class StudentsController extends Controller
 {
 
     /**
-     * Obtiene la información de un estudiante específico utilizando su matrícula.
+     * Obtener la información de un estudiante específico utilizando su matrícula.
      * 
      * @param $id Matricula del estudiante
      * @return \Illuminate\Database\Eloquent\Model
@@ -35,16 +35,17 @@ class StudentsController extends Controller
     }
 
     /**
-     * Obtiene los estudiantes con los filtros de carrera, promedio, ordenamiento y paginacion.
+     * Obtener los estudiantes con los filtros de carrera, promedio, ordenamiento y paginacion.
      * 
      * @param $average Promedio mínimo del estudiante
      * @param $career Carrera del estudiante: 'all', 'DERECHO', 'CRIMINOLOGIA', 'CONSULTORIA'
+     * @param $likeName Cadena que debera tener el nombre del estudiante
      * @param $page Número de página
      * @param $typeOrder Tipo de orden para filtrar; 'name' o 'average'
      * @param $order Orden de resultados; 'asc' o 'desc'
      * @return \Illuminate\Http\JsonResponse
      */
-    public function index($career, $average, $page, $typeOrder, $order)
+    public function index($career, $average, $likeName, $page, $typeOrder, $order)
     {
         $career = ($career == 'all') ? [1, 2, 3] : [$career];
         $limit = 30;
@@ -60,6 +61,7 @@ class StudentsController extends Controller
             ->join('degrees', 'students.career', '=', 'degrees.id')
             ->whereIn('degrees.id', $career)
             ->where('students.average', '>=', $average)
+            ->where('students.name', 'like', '%' . $likeName . '%')
             ->orderBy('students.' . $typeOrder, $order)
             ->offset($offset)
             ->limit($limit)
@@ -74,7 +76,7 @@ class StudentsController extends Controller
     }
 
     /**
-     * Muestra el formulario para actualizar la información de un estudiante.
+     * Mostrar el formulario para actualizar la información de un estudiante.
      *
      * @param $id Matrícula del estudiante
      * @return \Inertia\Response
@@ -82,6 +84,7 @@ class StudentsController extends Controller
     public function edit($id)
     {
         try {
+            // Recuperar informacion del estudiante
             $student = $this->info($id);
 
             return Inertia::render('Students/Update', ['student' => $student]);
@@ -91,7 +94,7 @@ class StudentsController extends Controller
     }
 
     /**
-     * Obtiene la información de un estudiante específico junto con sus procesos asociados utilizando su matrícula.
+     * Obtener la información de un estudiante específico junto con sus procesos asociados utilizando su matrícula.
      * 
      * @param $id Matricula del estudiante
      * @return \Illuminate\Http\JsonResponse
@@ -166,7 +169,7 @@ class StudentsController extends Controller
     }
 
     /**
-     * Registra un nuevo estudiante en la base de datos.
+     * Registrar un nuevo estudiante en la base de datos.
      *
      * @param StoreStudentRequest $request Datos de entrada para registrar el estudiante, incluyendo:
      * - id: Matrícula del estudiante
@@ -192,7 +195,7 @@ class StudentsController extends Controller
             $student->name = strtoupper($validatedData['name']);
             $student->career = $career;
             $student->average = $validatedData['average'] ?? 0.0;
-            $student->tel = str($validatedData['tel']) ?? "";
+            $student->tel = str($validatedData['tel']) ?? '';
             $student->email = $validatedData['email'];
             $student->save();
 
@@ -203,7 +206,7 @@ class StudentsController extends Controller
     }
 
     /**
-     * Actualiza la información de un estudiante existente en la base de datos.
+     * Actualizar la información de un estudiante existente en la base de datos.
      *
      * @param StoreStudentRequest $request Datos de entrada para actualizar el estudiante, incluyendo:
      * - id: Matrícula del estudiante

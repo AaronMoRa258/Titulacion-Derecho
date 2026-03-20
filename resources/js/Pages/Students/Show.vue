@@ -5,7 +5,7 @@
     <div v-if="page.props.flash.error">
         {{ page.props.flash.error }}
     </div>
-    
+
     <h1>Informacion de Estudiante</h1>
     <br>
     <h1>{{ student.NOMBRE }}</h1>
@@ -24,24 +24,28 @@
     <br>
     <br>
     <table>
-        <tr>
-            <th>EDITAR PROCESO</th>
-            <th>FECHA INICIO</th>
-            <th>MODALIDAD</th>
-            <th>ESTATUS</th>
-            <th>OF. DAE</th>
-            <th>OF. BIBLIOTECA</th>
-            <th>FECHA CONCLUYO</th>
-        </tr>
-        <tr v-for="item in process" :key="item.ID">
-            <td><button @click="$inertia.get(route('processes.edit', { id: item.ID }))">Editar</button></td>
-            <td>{{ item.FECHA_INICIO }}</td>
-            <td @click="showProcess(item)">{{ item.MODALIDAD }}</td>
-            <td>{{ item.ESTATUS }}</td>
-            <td>{{ item.NUM_OFICIO_DAE }}</td>
-            <td >{{ item.NUM_OFICIO_LIBRARY }}</td>
-            <td v-if="item.FECHA_FIN != '2020-01-01'">{{ item.FECHA_FIN }}</td>
-        </tr>
+        <thead>
+            <tr>
+                <th>EDITAR PROCESO</th>
+                <th>FECHA INICIO</th>
+                <th>MODALIDAD</th>
+                <th>ESTATUS</th>
+                <th>OF. DAE</th>
+                <th>OF. BIBLIOTECA</th>
+                <th>FECHA CONCLUYO</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr v-for="item in process" :key="item.ID">
+                <td><button @click="$inertia.get(route('processes.edit', { id: item.ID }))">Editar</button></td>
+                <td>{{ item.FECHA_INICIO }}</td>
+                <td @click="showProcess(item)">{{ item.MODALIDAD }}</td>
+                <td>{{ item.ESTATUS }}</td>
+                <td>{{ item.NUM_OFICIO_DAE }}</td>
+                <td>{{ item.NUM_OFICIO_LIBRARY }}</td>
+                <td v-if="item.FECHA_FIN != '2020-01-01'">{{ item.FECHA_FIN }}</td>
+            </tr>
+        </tbody>
     </table>
     <br>
     <br>

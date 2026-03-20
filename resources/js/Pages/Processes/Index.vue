@@ -29,8 +29,8 @@
         <li v-on:click="changeTypeDate('start_date')">FECHA INICIO</li>
         <li v-on:click="changeTypeDate('end_date')">FECHA CONCLUYO</li>
     </ul>
-    <input type="date" min="2015-01-01" :max="today" v-model="valStartDate">
-    <input type="date" min="2015-01-01" :max="today" v-model="valEndDate">
+    <input type="date" min="2020-01-01" :max="today" v-model="valStartDate">
+    <input type="date" min="2020-01-01" :max="today" v-model="valEndDate">
     <br>
     <br>
     <h1>ORDENAR POR</h1>
@@ -53,22 +53,26 @@
     <br>
     <br>
     <table>
-        <tr>
-            <th>FECHA INICIO</th>
-            <th>MATRICULA</th>
-            <th>NOMBRE</th>
-            <th>MODALIDAD</th>
-            <th>ESTATUS</th>
-            <th>FECHA CONCLUYO</th>
-        </tr>
-        <tr v-for="item in items" :key="item.ID">
-            <td>{{ item.FECHA_INICIO }}</td>
-            <td>{{ item.MATRICULA }}</td>
-            <td>{{ item.NOMBRE }}</td>
-            <td>{{ item.MODALIDAD }}</td>
-            <td>{{ item.ESTATUS }}</td>
-            <td v-if="item.FECHA_CONCLUYO != '1970-01-01'">{{ item.FECHA_CONCLUYO }}</td>
-        </tr>
+        <thead>
+            <tr>
+                <th>FECHA INICIO</th>
+                <th>MATRICULA</th>
+                <th>NOMBRE</th>
+                <th>MODALIDAD</th>
+                <th>ESTATUS</th>
+                <th>FECHA CONCLUYO</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr v-for="item in items" :key="item.ID">
+                <td>{{ item.FECHA_INICIO }}</td>
+                <td>{{ item.MATRICULA }}</td>
+                <td>{{ item.NOMBRE }}</td>
+                <td>{{ item.MODALIDAD }}</td>
+                <td>{{ item.ESTATUS }}</td>
+                <td v-if="item.FECHA_CONCLUYO != '1970-01-01'">{{ item.FECHA_CONCLUYO }}</td>
+            </tr>
+        </tbody>
     </table>
     <br>
     <br>
@@ -85,7 +89,7 @@ let valModality = 'all';
 let valOrder = 'asc';
 let valTypeDate = 'start_date';
 let valTypeOrder = 'name';
-let valStartDate = '2015-01-01';
+let valStartDate = '2020-01-01';
 let valStatus = 'all';
 
 export default {
