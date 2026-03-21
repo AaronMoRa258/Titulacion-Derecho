@@ -35,7 +35,7 @@
         <br v-if="form.modality == 'MEMORIAS DE SS Y PP'">
         <label for="director" v-if="form.modality == 'MEMORIAS DE SS Y PP'">DIRECTOR: </label>
         <input type="text" id="director" v-model="form.director" v-if="form.modality == 'MEMORIAS DE SS Y PP'"
-            @input="searchProfessor(0, form.director)">
+            @input="searchProfessor(form.director)">
         <div v-if="form.errors.director">
             {{ form.errors.director }}
         </div>
@@ -53,7 +53,7 @@
 
 <script setup>
 import { ref } from 'vue';
-import { useForm } from '@inertiajs/vue3'
+import { useForm } from '@inertiajs/vue3';
 
 const resultsDir = ref([]);
 const props = defineProps({
@@ -70,31 +70,47 @@ const form = useForm({
 
 let timeout = null;
 
+/**
+ * Enviar datos para crear.
+ * 
+ */
 function submit() {
     if (form.modality == 'MEMORIAS DE SS Y PP' && form.director == 'SN') {
         alert('Debe ingresar el nombre de algun profesor para que haga de director.');
     } else {
-        form.post(route('processes.store'))
+        form.post(route('processes.store'));
     }
 }
 
-// Mandar a llamar funcion que consulta la api para obtener nombres de profesores
-function searchProfessor(position, value) {
+/**
+ * Mandar a llamar funcion que consulta la api para obtener nombres de profesores.
+ * 
+ * @param value Cadena ingresada por usuario.
+ */
+function searchProfessor(value) {
     clearTimeout(timeout);
 
     timeout = setTimeout(() => {
-        fetchResults(position, value);
+        fetchResults(value);
     }, 500);
 }
 
-// Colocar nombre seleccionado en el input correspondiente y vaciar su arreglo correspondiente
-function selectedProfessor(name, position) {
+/**
+ * Colocar nombre seleccionado en el input correspondiente y vaciar su arreglo correspondiente.
+ * 
+ * @param name Nombre seleccionado de la lista mostrada de sugerencias con base en la cadena ingresada.
+ */
+function selectedProfessor(name) {
     form.director = name;
     resultsDir.value = [];
 }
 
-// Validar cadena recibida y consultar api de profesores
-async function fetchResults(position, value) {
+/**
+ * Validar cadena recibida y consultar api de profesores.
+ * 
+ * @param value Cadena ingresada por usuario para mostrar los profesores que contienen dicha cadena en el nombre.
+ */
+async function fetchResults(value) {
     if (!value) return;
 
     let likeName = value.toUpperCase()
@@ -117,7 +133,6 @@ async function fetchResults(position, value) {
     } else {
         // Vaciar arreglo
         resultsDir.value = [];
-
     }
 }
 </script>

@@ -45,12 +45,11 @@
 </template>
 
 <script setup>
-import { useForm } from '@inertiajs/vue3'
+import { useForm } from '@inertiajs/vue3';
 
 const props = defineProps({
     student: Object,
-})
-
+});
 const form = useForm({
     id: props.student.MATRICULA,
     name: props.student.NOMBRE,
@@ -58,9 +57,13 @@ const form = useForm({
     average: props.student.PROMEDIO,
     tel: props.student.TEL,
     email: props.student.EMAIL,
-})
+});
 
+/**
+ * Enviar datos para actuailzar.
+ * 
+ */
 function submit() {
-    form.put(route('students.update', props.student.MATRICULA))
+    form.put(route('students.update', props.student.MATRICULA));
 }
 </script>

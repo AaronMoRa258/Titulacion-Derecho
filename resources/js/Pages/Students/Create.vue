@@ -45,7 +45,7 @@
 </template>
 
 <script setup>
-import { useForm } from '@inertiajs/vue3'
+import { useForm } from '@inertiajs/vue3';
 
 const form = useForm({
     id: '',
@@ -54,9 +54,13 @@ const form = useForm({
     average: '',
     tel: '',
     email: '',
-})
+});
 
+/**
+ * Enviar datos para crear.
+ * 
+ */
 function submit() {
-    form.post(route('students.store'))
+    form.post(route('students.store'));
 }
 </script>

@@ -80,19 +80,18 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { usePage } from '@inertiajs/vue3'
+import { ref } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 
-const page = usePage()
+const activeProcess = ref(null);
+const page = usePage();
 
 defineProps({
     student: Object,
     process: Array,
     ceneval: Object,
     memsspp: Object,
-})
-
-const activeProcess = ref(null);
+});
 
 function showProcess(process) {
     activeProcess.value = process;

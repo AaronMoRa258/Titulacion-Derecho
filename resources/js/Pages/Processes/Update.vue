@@ -223,7 +223,10 @@ const form = useForm({
 
 let timeout = null;
 
-// Enviar datos para actuailzar
+/**
+ * Enviar datos para actuailzar.
+ * 
+ */
 function submit() {
     // Verificar que un profesor no tenga 2 cargos
     if (form.director == form.lec_1 || form.director == form.lec_2) {
@@ -235,7 +238,12 @@ function submit() {
     }
 }
 
-// Mandar a llamar funcion que consulta la api para obtener nombres de profesores
+/**
+ * Mandar a llamar funcion que consulta la api para obtener nombres de profesores.
+ * 
+ * @param position Cargo que tendra el profesor.
+ * @param value Cadena ingresada por usuario.
+ */
 function searchProfessor(position, value) {
     clearTimeout(timeout);
 
@@ -244,7 +252,12 @@ function searchProfessor(position, value) {
     }, 500);
 }
 
-// Colocar nombre seleccionado en el input correspondiente de acuerdo con el valor de position y vaciar su arreglo correspondiente
+/**
+ * Colocar nombre seleccionado en el input correspondiente de acuerdo con el valor de position y vaciar su arreglo correspondiente.
+ * 
+ * @param name Nombre seleccionado de la lista mostrada de sugerencias con base en la cadena ingresada.
+ * @param position Cargo del profesor.
+ */
 function selectedProfessor(name, position) {
     switch (position) {
         case 1:
@@ -262,22 +275,27 @@ function selectedProfessor(name, position) {
     }
 }
 
-// Validar cadena recibida y consultar api de profesores
+/**
+ * Validar cadena recibida y consultar api de profesores.
+ * 
+ * @param position Cargo del profesor.
+ * @param value Cadena ingresada por usuario.
+ */
 async function fetchResults(position, value) {
     if (!value) return;
 
     let likeName = value.toUpperCase()
 
-    // Verificar que la cadena no sea el grado del profesor
+    // Verificar que la cadena no sea el grado del profesor.
     if (likeName.includes('MTRO') || likeName.includes('DR.') || likeName.includes('MTRA') || likeName.includes('DRA.')) return;
 
-    // Verificar que la cadena tenga al menos 4 caracteres
+    // Verificar que la cadena tenga al menos 4 caracteres.
     if (likeName.length >= 4) {
         try {
             const res = await fetch(`/api/professors/${likeName}`);
             const data = await res.json();
 
-            // Asignar datos a arreglo segun valor de position
+            // Asignar datos a arreglo segun valor de position.
             switch (position) {
                 case 1:
                     resultsLec1.value = data;
@@ -293,7 +311,7 @@ async function fetchResults(position, value) {
             console.error(error);
         }
     } else {
-        // Vaciar arreglo segun valor de position
+        // Vaciar arreglo segun valor de position.
         switch (position) {
             case 1:
                 resultsLec1.value = [];

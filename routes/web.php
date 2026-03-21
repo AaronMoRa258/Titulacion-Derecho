@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProcessController;
+use App\Http\Controllers\ProfessorsController;
 use App\Http\Controllers\StudentsController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -12,6 +13,9 @@ Route::get('/', function () { return Inertia::render('Students/Index'); })->name
 
 // Ruta para mostrar la lista de procesos
 Route::get('/Procesos', function () { return Inertia::render('Processes/Index'); })->name('processes.index');
+
+// Ruta para mostrar la lista de profesores
+Route::get('/Profesores', function () { return Inertia::render('Professors/Index'); })->name('professors.index');
 
 // Ruta para mostrar el formulario de registro de estudiantes
 Route::get('/Registrar/Estudiante', function () { return Inertia::render('Students/Create'); })->name('students.create');
@@ -37,6 +41,9 @@ Route::put('/Actualizar/Proceso/{id}', [ProcessController::class, 'update'])->na
 
 // Obtener informacion de estudiante con su matricula
 Route::get('/Estudiante/{id}', [StudentsController::class, 'show'])->name('students.show');
+
+// Obtener informacion de estudiante con su matricula
+Route::get('/Profesor/{id}', [ProfessorsController::class, 'show'])->name('professors.show');
 
 // Registrar nuevo proceso
 Route::post('/Proceso', [ProcessController::class, 'store'])->name('processes.store');

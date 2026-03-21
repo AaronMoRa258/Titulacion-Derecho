@@ -12,4 +12,6 @@ Route::get('/students/{career}/{average}/{likeName}/{page}/{typeOrder}/{order}',
 // Carga procesos para la pagina principal
 Route::get('/processes/{modality}/{status}/{typeDate}/{startDate}/{endDate}/{page}/{typeOrder}/{order}', [ProcessController::class, 'index']);
 
-Route::get('/professors/{likeName}', [ProfessorsController::class, 'index']);
+Route::get('/professors/{likeName}/{page}/{order}', [ProfessorsController::class, 'index']);
+
+Route::get('/professors/{likeName}', [ProfessorsController::class, 'list']);

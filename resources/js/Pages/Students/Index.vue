@@ -64,8 +64,7 @@
 
 <script>
 import { filter } from '@/Api/Students';
-import { router } from '@inertiajs/vue3'
-
+import { router } from '@inertiajs/vue3';
 
 let valAverage = 0;
 let valCareet = 'all';
@@ -114,7 +113,7 @@ export default {
          * @param id Matricula del estudiante.
          */
         showStudent(id) {
-            router.visit(route('students.show', id))
+            router.visit(route('students.show', id));
         }
     },
     data() {
@@ -131,7 +130,7 @@ export default {
 </script>
 
 <script setup>
-import { usePage } from '@inertiajs/vue3'
+import { usePage } from '@inertiajs/vue3';
 
-const page = usePage()
+const page = usePage();
 </script>
