@@ -35,6 +35,24 @@ class StudentsController extends Controller
     }
 
     /**
+     * Mostrar el formulario para actualizar la información de un estudiante.
+     *
+     * @param $id Matrícula del estudiante
+     * @return \Inertia\Response
+     */
+    public function edit($id)
+    {
+        try {
+            // Recuperar informacion del estudiante
+            $student = $this->info($id);
+
+            return Inertia::render('Students/Update', ['student' => $student]);
+        } catch (\Exception $e) {
+            return redirect()->route('students.index')->with('error', 'No se encontró el estudiante con la matrícula proporcionada: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * Obtener los estudiantes con los filtros de carrera, promedio, ordenamiento y paginacion.
      * 
      * @param $average Promedio mínimo del estudiante
@@ -73,24 +91,6 @@ class StudentsController extends Controller
         }
 
         return response()->json($students);
-    }
-
-    /**
-     * Mostrar el formulario para actualizar la información de un estudiante.
-     *
-     * @param $id Matrícula del estudiante
-     * @return \Inertia\Response
-     */
-    public function edit($id)
-    {
-        try {
-            // Recuperar informacion del estudiante
-            $student = $this->info($id);
-
-            return Inertia::render('Students/Update', ['student' => $student]);
-        } catch (\Exception $e) {
-            return redirect()->route('students.index')->with('error', 'No se encontró el estudiante con la matrícula proporcionada: ' . $e->getMessage());
-        }
     }
 
     /**

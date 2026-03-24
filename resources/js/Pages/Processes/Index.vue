@@ -70,7 +70,7 @@
                 <td>{{ item.NOMBRE }}</td>
                 <td>{{ item.MODALIDAD }}</td>
                 <td>{{ item.ESTATUS }}</td>
-                <td v-if="item.FECHA_CONCLUYO != '1970-01-01'">{{ item.FECHA_CONCLUYO }}</td>
+                <td v-if="item.FECHA_CONCLUYO != '2020-01-01'">{{ item.FECHA_CONCLUYO }}</td>
             </tr>
         </tbody>
     </table>

@@ -19,57 +19,6 @@ class ProcessController extends Controller
 {
 
     /**
-     * Obtiene los procesos con los filtros de modalidad, estatus, fechas, ordenamiento y paginacion.
-     *
-     * @param $modality Modalidad del proceso: 'all', 'AUTOMATICA', 'CENEVAL', 'MEMORIAS DE SS Y PP'
-     * @param $status Estado del proceso; 'all', 'DESCONOCIDO', 'PENDIENTES', 'POR ELABORAR', 'ELABORADOS', 'EN FIRMA', 'LISTOS', 'NOTIFICADO', 'ENTREGADOS'
-     * @param $typeDate Tipo de fecha para filtrar: 'start_date' o 'end_date'
-     * @param $startDate Fecha de inicio: yyyy-mm-dd
-     * @param $endDate Fecha de conclusión: yyyy-mm-dd
-     * @param $page Número de página
-     * @param $typeOrder Tipo de orden para filtrar; 'name', 'start_date' o 'end_date'
-     * @param $order Orden de resultados; 'asc' o 'desc'
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function index($modality, $status, $typeDate, $startDate, $endDate, $page, $typeOrder, $order)
-    {
-        $modality = ($modality == 'all') ? [1, 2, 3] : [$modality];
-        $status = ($status == 'all') ? [0, 1, 2, 3, 4, 5, 6, 7, 8] : [$status];
-        $limit = 30;
-        $offset = ($page - 1) * $limit;
-
-        $typeOrder = $typeOrder === 'name' ? 'students.name' : 'process.' . $typeOrder;
-
-        // Obtener los procesos con los filtros aplicados
-        $process = Process::select(
-            'process.id_process AS ID',
-            'process.start_date AS FECHA_INICIO',
-            'process.id_student AS MATRICULA',
-            'students.name AS NOMBRE',
-            'modalities.name AS MODALIDAD',
-            'status_formats.name AS ESTATUS',
-            'process.end_date AS FECHA_CONCLUYO'
-        )
-            ->join('students', 'students.id', '=', 'process.id_student')
-            ->join('modalities', 'modalities.id', '=', 'process.modality')
-            ->join('status_formats', 'status_formats.id', '=', 'process.status')
-            ->whereIn('process.modality', $modality)
-            ->whereIn('process.status', $status)
-            ->whereBetween('process.' . $typeDate, [$startDate, $endDate])
-            ->orderBy($typeOrder, $order)
-            ->offset($offset)
-            ->limit($limit)
-            ->get();
-
-        // Verificar si se encontraron procesos
-        if ($process->isEmpty()) {
-            return response()->json(['error' => 'No se encontraron resultados'], 404);
-        }
-
-        return response()->json($process);
-    }
-
-    /**
      * Muestra el formulario para actualizar la información de un proceso.
      *
      * @param $id Identificador del proceso
@@ -161,6 +110,57 @@ class ProcessController extends Controller
         } catch (\Exception $e) {
             return redirect()->route('students.index')->with('error', 'No se encontró el proceso con el identificador proporcionado: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Obtiene los procesos con los filtros de modalidad, estatus, fechas, ordenamiento y paginacion.
+     *
+     * @param $modality Modalidad del proceso: 'all', 'AUTOMATICA', 'CENEVAL', 'MEMORIAS DE SS Y PP'
+     * @param $status Estado del proceso; 'all', 'DESCONOCIDO', 'PENDIENTES', 'POR ELABORAR', 'ELABORADOS', 'EN FIRMA', 'LISTOS', 'NOTIFICADO', 'ENTREGADOS'
+     * @param $typeDate Tipo de fecha para filtrar: 'start_date' o 'end_date'
+     * @param $startDate Fecha de inicio: yyyy-mm-dd
+     * @param $endDate Fecha de conclusión: yyyy-mm-dd
+     * @param $page Número de página
+     * @param $typeOrder Tipo de orden para filtrar; 'name', 'start_date' o 'end_date'
+     * @param $order Orden de resultados; 'asc' o 'desc'
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function index($modality, $status, $typeDate, $startDate, $endDate, $page, $typeOrder, $order)
+    {
+        $modality = ($modality == 'all') ? [1, 2, 3] : [$modality];
+        $status = ($status == 'all') ? [0, 1, 2, 3, 4, 5, 6, 7, 8] : [$status];
+        $limit = 30;
+        $offset = ($page - 1) * $limit;
+
+        $typeOrder = $typeOrder === 'name' ? 'students.name' : 'process.' . $typeOrder;
+
+        // Obtener los procesos con los filtros aplicados
+        $process = Process::select(
+            'process.id_process AS ID',
+            'process.start_date AS FECHA_INICIO',
+            'process.id_student AS MATRICULA',
+            'students.name AS NOMBRE',
+            'modalities.name AS MODALIDAD',
+            'status_formats.name AS ESTATUS',
+            'process.end_date AS FECHA_CONCLUYO'
+        )
+            ->join('students', 'students.id', '=', 'process.id_student')
+            ->join('modalities', 'modalities.id', '=', 'process.modality')
+            ->join('status_formats', 'status_formats.id', '=', 'process.status')
+            ->whereIn('process.modality', $modality)
+            ->whereIn('process.status', $status)
+            ->whereBetween('process.' . $typeDate, [$startDate, $endDate])
+            ->orderBy($typeOrder, $order)
+            ->offset($offset)
+            ->limit($limit)
+            ->get();
+
+        // Verificar si se encontraron procesos
+        if ($process->isEmpty()) {
+            return response()->json(['error' => 'No se encontraron resultados'], 404);
+        }
+
+        return response()->json($process);
     }
 
     /**

@@ -2,7 +2,10 @@
     <div v-if="page.props.flash.error">
         {{ page.props.flash.error }}
     </div>
-
+    <h1 @click="$inertia.get(route('professors.create'))">REGISTRAR NUEVO PROFESOR</h1>
+    <br>
+    <br>
+    <br>
     <label for="likeName">NOMBRE: </label>
     <input id="likeName" v-model="valLikeName" type="text">
     <br>
